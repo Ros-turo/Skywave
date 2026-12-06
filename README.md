@@ -75,3 +75,6 @@ Radio Scraper is released under the [MIT License](LICENSE).
  
 The app uses [PySide6 / Qt](https://www.qt.io/qt-for-python), which is
 licensed under the GNU LGPL v3.
+
+## Support 
+If you like the app, you can [buy me a coffee](https://buymeacoffee.com/rosturo).
