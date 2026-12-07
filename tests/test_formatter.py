@@ -1,7 +1,7 @@
 import pytest
 
-from radioscraper.eibi.formatter import format_language, format_regularity
-from radioscraper.eibi.model import StationData, EVERY_DAY
+from skywave.eibi.formatter import format_language, format_regularity
+from skywave.eibi.model import StationData, EVERY_DAY
 from tests.conftest import make_station
 
 

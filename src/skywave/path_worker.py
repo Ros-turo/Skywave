@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from radioscraper.exceptions import ParsingError
+from skywave.exceptions import ParsingError
 
 CSV_PREFIX = "sked-"
 CSV_SUFFIX = ".csv"

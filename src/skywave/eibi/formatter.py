@@ -1,7 +1,7 @@
 from typing import List
 
-from radioscraper.eibi.model import StationData, EVERY_DAY
-from radioscraper.eibi.parser import Weekday
+from skywave.eibi.model import StationData, EVERY_DAY
+from skywave.eibi.parser import Weekday
 
 
 def format_regularity(station: StationData) -> str:

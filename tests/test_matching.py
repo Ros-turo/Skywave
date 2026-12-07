@@ -1,8 +1,8 @@
 import pytest
 from datetime import datetime, time, timezone
 
-from radioscraper.eibi.matching import match_station_name, match_language, is_on_air
-from radioscraper.eibi.model import StationData
+from skywave.eibi.matching import match_station_name, match_language, is_on_air
+from skywave.eibi.model import StationData
 from tests.conftest import make_station
 
 MON_NOON = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)

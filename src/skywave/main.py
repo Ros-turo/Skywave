@@ -2,14 +2,14 @@ import sys
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QTimer
 
-from radioscraper.eibi.http_layer import EibiAPI
-from radioscraper.eibi.model import Broadcast
-from radioscraper.eibi.parser import EibiParser
-from radioscraper.path_worker import get_local_csv_files, remove_old_csv_files_and_return_newest_one
-from radioscraper.settings import settings
-from radioscraper.ui.csv_loader import Loader, Worker
+from skywave.eibi.http_layer import EibiAPI
+from skywave.eibi.model import Broadcast
+from skywave.eibi.parser import EibiParser
+from skywave.path_worker import get_local_csv_files, remove_old_csv_files_and_return_newest_one
+from skywave.settings import settings
+from skywave.ui.csv_loader import Loader, Worker
 
-from radioscraper.ui.main_window import MainWindow
+from skywave.ui.main_window import MainWindow
 
 def main() -> None:
     setup()

@@ -1,13 +1,13 @@
 [app]
 
 # title of your application
-title = Radioscraper
+title = Skywave
 
 # project root directory. default = The parent directory of input_file
 project_dir = .
 
 # source file entry point path. default = main.py
-input_file = src/radioscraper/main.py
+input_file = src/Skywave/main.py
 
 # directory where the executable output is generated
 exec_directory = .
@@ -16,7 +16,7 @@ exec_directory = .
 project_file = 
 
 # application icon
-icon = src/radioscraper/data/signal.ico
+icon = src/Skywave/data/signal.ico
 
 [python]
 
@@ -101,7 +101,7 @@ macos.permissions =
 mode = onefile
 
 # specify any extra nuitka arguments
-extra_args = --quiet --noinclude-qt-translations --include-package-data=radioscraper --noinclude-data-files=deployment --assume-yes-for-downloads
+extra_args = --quiet --noinclude-qt-translations --include-package-data=Skywave --noinclude-data-files=deployment --assume-yes-for-downloads
 
 [buildozer]
 

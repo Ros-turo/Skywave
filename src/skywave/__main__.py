@@ -1,4 +1,4 @@
-from radioscraper.main import main
+from skywave.main import main
 
 if __name__ == '__main__':
     main()

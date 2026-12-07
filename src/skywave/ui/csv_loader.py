@@ -2,9 +2,9 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QThread, Signal
 
-from radioscraper.eibi.http_layer import EibiAPI
-from radioscraper.eibi.model import Broadcast
-from radioscraper.eibi.parser import EibiParser
+from skywave.eibi.http_layer import EibiAPI
+from skywave.eibi.model import Broadcast
+from skywave.eibi.parser import EibiParser
 
 
 class Loader(QObject):

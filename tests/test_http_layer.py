@@ -1,5 +1,5 @@
-from radioscraper.eibi.http_layer import EibiAPI, station_stream_url
-from radioscraper.settings import settings
+from skywave.eibi.http_layer import EibiAPI, station_stream_url
+from skywave.settings import settings
 
 
 def test_init_eibi_api_instance() -> None:

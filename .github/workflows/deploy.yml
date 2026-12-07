@@ -18,6 +18,6 @@ jobs:
       - name: Extract .exe
         uses: actions/upload-artifact@v7
         with:
-          name: "radioscraper"
-          path: Radioscraper.exe
+          name: "skywave"
+          path: skywave.exe
           if-no-files-found: error

@@ -3,10 +3,10 @@ from datetime import timezone
 
 import pytest
 
-from radioscraper.eibi.on_air import target_day_broadcast, today_broadcast_on_air, \
+from skywave.eibi.on_air import target_day_broadcast, today_broadcast_on_air, \
     yesterday_broadcast_on_air, get_irregular_broadcast, on_air_irregular, irregular_broadcast_on_air, \
     on_air_total_stations, get_broadcast_by_language, get_broadcast_by_station
-from radioscraper.eibi.model import Broadcast, StationData
+from skywave.eibi.model import Broadcast, StationData
 
 
 @pytest.fixture

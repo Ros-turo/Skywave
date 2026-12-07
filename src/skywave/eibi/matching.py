@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, time, timezone
 from typing import List, Literal
 
-from radioscraper.eibi.model import StationData
+from skywave.eibi.model import StationData
 
 
 def match_station_name(station_data: StationData, matching_name: str) -> bool:

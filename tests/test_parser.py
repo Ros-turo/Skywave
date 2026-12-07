@@ -5,8 +5,8 @@ from typing import Generator, List
 
 import pytest
 import os
-from radioscraper.eibi.parser import EibiParser
-from radioscraper.settings import settings
+from skywave.eibi.parser import EibiParser
+from skywave.settings import settings
 
 @pytest.fixture
 def path_test_csv(tmp_path: Path) -> Path:

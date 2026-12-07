@@ -8,9 +8,9 @@ from enum import Enum
 from pathlib import Path
 from typing import List, cast, Literal, TextIO
 
-from radioscraper.exceptions import NotWeekdayPeriodError
-from radioscraper.eibi.model import Broadcast, StationData, EVERY_DAY
-from radioscraper.settings import settings
+from skywave.exceptions import NotWeekdayPeriodError
+from skywave.eibi.model import Broadcast, StationData, EVERY_DAY
+from skywave.settings import settings
 
 
 class Weekday(Enum):

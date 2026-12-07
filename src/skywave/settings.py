@@ -27,7 +27,7 @@ class Settings():
     EIBI_ARCHIVE_URL: str = 'http://www.eibispace.de/archive/'
     SKED_POSTFIX: str = "sked-b20.csv"
     EIBI_README_URL: str = 'http://www.eibispace.de/dx/README.TXT'
-    APPNAME: str = 'RadioScraper'
+    APPNAME: str = 'skywave'
 
     path = DataPath()
 

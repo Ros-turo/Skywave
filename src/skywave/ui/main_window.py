@@ -16,12 +16,12 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from radioscraper.eibi.http_layer import station_stream_url
-from radioscraper.eibi.model import Broadcast
-from radioscraper.eibi.parser import language_json_to_dict
-from radioscraper.settings import settings
-from radioscraper.ui.filter_proxy import BroadcastFilterProxyModel
-from radioscraper.ui.table_model import BroadcastTableModel
+from skywave.eibi.http_layer import station_stream_url
+from skywave.eibi.model import Broadcast
+from skywave.eibi.parser import language_json_to_dict
+from skywave.settings import settings
+from skywave.ui.filter_proxy import BroadcastFilterProxyModel
+from skywave.ui.table_model import BroadcastTableModel
 
 W = TypeVar("W", bound=QWidget)
 
@@ -45,7 +45,7 @@ class MainWindow(QMainWindow):
         self.broadcast = broadcast
         self._last_minute: datetime | None = None
 
-        self.setWindowTitle("Radio Scraper")
+        self.setWindowTitle("Skywave")
         self.resize(1200, 760)
 
         self.setup_table()
@@ -70,8 +70,8 @@ class MainWindow(QMainWindow):
 
     def setup_header(self) -> QWidget:
         header = named(QWidget(), "header")
-        title = named(QLabel("Radio Scraper"), "appTitle")
-        subtitle = named(QLabel("Shortwave schedule · EiBi"), "appSubtitle")
+        title = named(QLabel("Skywave"), "appTitle")
+        subtitle = named(QLabel("Shortwave schedule "), "appSubtitle")
         self.clock_utc = named(QLabel(), "clockUtc")
         self.clock_local = named(QLabel(), "clockLocal")
 

@@ -3,9 +3,9 @@ from typing import Literal, List
 
 import pytest
 import os
-from radioscraper.eibi.http_layer import EibiAPI
-from radioscraper.eibi.model import StationData, EVERY_DAY
-from radioscraper.eibi.parser import EibiParser
+from skywave.eibi.http_layer import EibiAPI
+from skywave.eibi.model import StationData, EVERY_DAY
+from skywave.eibi.parser import EibiParser
 
 
 @pytest.fixture

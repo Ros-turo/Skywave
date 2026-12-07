@@ -1,4 +1,4 @@
-# Radio Scraper
+# Skywave
  
 A desktop app that shows which shortwave radio broadcasts are **on air right
 now** and lets you quickly open a station's stream page.
@@ -9,7 +9,7 @@ architecture and build a GUI. It is written in Python with PySide6.
 
 ## Screenshot
  
-![Radio Scraper main window with callouts for search, language filter, ON AIR NOW toggle and table columns](docs/main_window.png)
+![Skywave main window with callouts for search, language filter, ON AIR NOW toggle and table columns](docs/main_window.png)
  
 - Filter by **station name**, **language** or both.
 - Turn on **ON AIR NOW** to see only broadcasts running at this moment.
@@ -26,7 +26,7 @@ Downloads will soon be available on the [Releases](../../releases) page.
  
 > [!NOTE]
 > The app is not code-signed yet. Windows **Smart App Control** blocks unsigned
-> apps, so Radio Scraper will not start on computers where it is turned on.
+> apps, so Skywave will not start on computers where it is turned on.
 > Code signing is planned.
  
 ## Running from source
@@ -35,10 +35,10 @@ Requirements: [uv](https://docs.astral.sh/uv/). It installs the right Python
 version itself. Run all commands from the repository root.
  
 ```bash
-git clone https://github.com/Ros-turo/RadioScrapper.git
-cd RadioScrapper
+git clone https://github.com/Ros-turo/Skywave.git
+cd skywave
 uv sync
-uv run python -m radioscraper
+uv run python -m skywave
 ```
  
 ## Building an executable
@@ -71,7 +71,7 @@ with EiBi.
  
 ## License
  
-Radio Scraper is released under the [MIT License](LICENSE).
+Skywave is released under the [MIT License](LICENSE).
  
 The app uses [PySide6 / Qt](https://www.qt.io/qt-for-python), which is
 licensed under the GNU LGPL v3.

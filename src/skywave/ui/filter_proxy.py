@@ -3,8 +3,8 @@ from typing import cast
 
 from PySide6.QtCore import QSortFilterProxyModel, QModelIndex, QPersistentModelIndex, QObject
 
-from radioscraper.eibi.matching import match_station_name, match_language, is_on_air
-from radioscraper.ui.table_model import BroadcastTableModel
+from skywave.eibi.matching import match_station_name, match_language, is_on_air
+from skywave.ui.table_model import BroadcastTableModel
 
 
 class BroadcastFilterProxyModel(QSortFilterProxyModel):

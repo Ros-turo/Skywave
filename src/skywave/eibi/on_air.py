@@ -1,6 +1,6 @@
 from datetime import time, datetime, timedelta
 
-from radioscraper.eibi.model import Broadcast, StationData
+from skywave.eibi.model import Broadcast, StationData
 
 
 def on_air_without_bridging(broadcast: Broadcast, target_time: time) -> Broadcast:

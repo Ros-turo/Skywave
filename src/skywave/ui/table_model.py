@@ -3,8 +3,8 @@ from typing import Callable, List, Any
 from PySide6.QtCore import QAbstractTableModel, Qt, QModelIndex, QPersistentModelIndex, QObject
 from PySide6.QtGui import QColor, QFont
 
-from radioscraper.eibi.model import Broadcast, StationData
-from radioscraper.eibi.formatter import format_regularity, format_language
+from skywave.eibi.model import Broadcast, StationData
+from skywave.eibi.formatter import format_regularity, format_language
 
 
 class BroadcastTableModel(QAbstractTableModel):

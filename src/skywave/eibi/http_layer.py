@@ -5,8 +5,8 @@ import requests
 
 from requests import HTTPError, ConnectionError
 
-from radioscraper.path_worker import get_new_postfix
-from radioscraper.settings import settings
+from skywave.path_worker import get_new_postfix
+from skywave.settings import settings
 
 
 class EibiAPI:
