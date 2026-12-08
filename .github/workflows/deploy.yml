@@ -19,5 +19,5 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: "skywave"
-          path: skywave.exe
+          path: Skywave.exe
           if-no-files-found: error

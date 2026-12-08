@@ -7,7 +7,7 @@ title = Skywave
 project_dir = .
 
 # source file entry point path. default = main.py
-input_file = src/Skywave/main.py
+input_file = src/skywave/main.py
 
 # directory where the executable output is generated
 exec_directory = .
@@ -16,7 +16,7 @@ exec_directory = .
 project_file = 
 
 # application icon
-icon = src/Skywave/data/signal.ico
+icon = src/skywave/data/signal.ico
 
 [python]
 
@@ -101,7 +101,7 @@ macos.permissions =
 mode = onefile
 
 # specify any extra nuitka arguments
-extra_args = --quiet --noinclude-qt-translations --include-package-data=Skywave --noinclude-data-files=deployment --assume-yes-for-downloads
+extra_args = --quiet --noinclude-qt-translations --include-package-data=skywave --noinclude-data-files=deployment --assume-yes-for-downloads
 
 [buildozer]
 
