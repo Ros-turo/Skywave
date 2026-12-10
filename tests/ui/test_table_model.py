@@ -1,0 +1,85 @@
+from collections.abc import Callable
+from typing import List
+
+import pytest
+from PySide6.QtCore import Qt, QModelIndex
+from PySide6.QtGui import QFont
+from PySide6.QtWidgets import QApplication
+from pytestqt.modeltest import ModelTester
+from pytestqt.plugin import qapp, qtmodeltester
+
+from skywave.eibi.formatter import format_regularity, format_language
+from skywave.eibi.model import Broadcast, StationData
+from skywave.ui.table_model import BroadcastTableModel
+
+TEST_COLUMNS = ["kHz","Station","Time","Days","Language"]
+
+@pytest.fixture
+def table_model(simple_broadcast_data: Broadcast, qapp: QApplication) -> BroadcastTableModel:
+    return BroadcastTableModel(simple_broadcast_data)
+
+def test_table_model_with_qt_model_tester(
+        table_model: BroadcastTableModel,
+        qtmodeltester: ModelTester
+) -> None:
+    qtmodeltester.check(table_model)
+    table_model.actualize_table(Broadcast())
+
+def test_horizontal_header_data_in_range(
+        table_model: BroadcastTableModel
+) -> None:
+    colnum = table_model.columnCount()
+    asserting_columns_list = [
+        table_model.headerData(section, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole)
+        for section in range(colnum)
+    ]
+    assert asserting_columns_list == TEST_COLUMNS
+
+@pytest.mark.parametrize(
+    "section",
+    [
+        pytest.param(len(TEST_COLUMNS), id="Out of range"),
+        pytest.param(-1, id="Negative index"),
+    ],
+
+)
+def test_horizontal_header_data_out_of_range(
+        table_model: BroadcastTableModel,
+        section: int,
+) -> None:
+    header_data = table_model.headerData(section, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole)
+    assert header_data is None
+
+
+
+def test_vertical_header_data(
+        table_model: BroadcastTableModel,
+) -> None:
+    verical_header_data = table_model.headerData(0,Qt.Orientation.Vertical, Qt.ItemDataRole.DisplayRole)
+    assert verical_header_data is None
+
+def test_data_not_valid_index(
+        table_model: BroadcastTableModel,
+) -> None:
+    data = table_model.data(QModelIndex())
+    assert data is None
+
+@pytest.mark.parametrize(
+    "row, predicted_cells",
+    [
+        pytest.param(0, [1000, "BBC", "00:00-23:59", "Every day", "English"], id="default data"),
+        pytest.param(1, [1000, "BBC", "00:00-23:59", "irregular", "English"], id="irregular"),
+        pytest.param(2, [100.5, "BBC", "00:00-23:59", "Every day", "English"], id="float frequency"),
+        pytest.param(3, [1000, "BBC", "00:00-23:59", "Every day", "English Russia"], id="double language"),
+        pytest.param(4, [1000, "BBC", "00:00-23:59", "Every day", ""], id="None language"),
+        pytest.param(5, [1000, "BBC", "23:50-01:00", "Every day", ""], id="day bridging"),
+        pytest.param(6, [1000,"BBC", "00:00-23:59", "Last Sunday", ""], id="Last7"),
+    ]
+)
+def test_data_display_role(
+        table_model: BroadcastTableModel,
+        row: int,
+        predicted_cells: list[ float | str],
+) -> None:
+    cells = [table_model.data(table_model.index(row, column), Qt.ItemDataRole.DisplayRole) for column in range(len(TEST_COLUMNS))]
+    assert cells == predicted_cells

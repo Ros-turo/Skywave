@@ -23,7 +23,6 @@ class BroadcastTableModel(QAbstractTableModel):
         self.rows = rows
         self.setup_font()
 
-
     def setup_font(self) -> None:
         self.mono = QFont()
         self.mono.setFamilies(["IBM Plex Mono", "DejaVu Sans Mono", "monospace"])
@@ -42,7 +41,7 @@ class BroadcastTableModel(QAbstractTableModel):
             role: int = Qt.ItemDataRole.DisplayRole
     ) -> str | None:
 
-        if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Horizontal:
+        if role == Qt.ItemDataRole.DisplayRole and orientation == Qt.Orientation.Horizontal and 0 <= section < len(self.COLUMNS):
             return self.COLUMNS[section][0]
         return None
 

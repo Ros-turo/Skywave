@@ -16,3 +16,6 @@ eibi_readme.txt
 
 #deployment
 *.bin
+
+#pytest
+.coverage
