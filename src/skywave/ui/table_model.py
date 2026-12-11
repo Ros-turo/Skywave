@@ -6,6 +6,8 @@ from PySide6.QtGui import QColor, QFont
 from skywave.eibi.model import Broadcast, StationData
 from skywave.eibi.formatter import format_regularity, format_language
 
+AMBER = QColor("#F2A93B")
+GREY = QColor("#8C877C")
 
 class BroadcastTableModel(QAbstractTableModel):
 
@@ -56,9 +58,9 @@ class BroadcastTableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.ForegroundRole:
             station = self.rows[index.row()]
             if station.regularity == "irregular":
-                return QColor("#8C877C")  # ztlumené nepravidelné
+                return GREY
             if index.column() == 0:
-                return QColor("#F2A93B")  # jantarová frekvence
+                return AMBER
         if role == Qt.ItemDataRole.FontRole and index.column() in (0, 2):
             return self.mono  # frekvence a čas monospace
         return None

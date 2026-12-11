@@ -33,4 +33,5 @@ def simple_broadcast_data() -> Broadcast:
     broadcast.append_station(make_station(language=None))
     broadcast.append_station(make_station(start=time(23,50), end=time(1,00)))
     broadcast.append_station(make_station(regularity="Last7"))
+    broadcast.append_station(make_station(regularity=[0,6]))
     return broadcast

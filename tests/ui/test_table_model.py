@@ -3,14 +3,14 @@ from typing import List
 
 import pytest
 from PySide6.QtCore import Qt, QModelIndex
-from PySide6.QtGui import QFont
+from PySide6.QtGui import QFont, QColor
 from PySide6.QtWidgets import QApplication
 from pytestqt.modeltest import ModelTester
 from pytestqt.plugin import qapp, qtmodeltester
 
 from skywave.eibi.formatter import format_regularity, format_language
 from skywave.eibi.model import Broadcast, StationData
-from skywave.ui.table_model import BroadcastTableModel
+from skywave.ui.table_model import BroadcastTableModel, AMBER, GREY
 
 TEST_COLUMNS = ["kHz","Station","Time","Days","Language"]
 
@@ -74,6 +74,7 @@ def test_data_not_valid_index(
         pytest.param(4, [1000, "BBC", "00:00-23:59", "Every day", ""], id="None language"),
         pytest.param(5, [1000, "BBC", "23:50-01:00", "Every day", ""], id="day bridging"),
         pytest.param(6, [1000,"BBC", "00:00-23:59", "Last Sunday", ""], id="Last7"),
+        pytest.param(7,[1000,"BBC", "00:00-23:59", "Mo Su", ""], id="Monday is 0, Sunday is 6")
     ]
 )
 def test_data_display_role(
@@ -83,3 +84,21 @@ def test_data_display_role(
 ) -> None:
     cells = [table_model.data(table_model.index(row, column), Qt.ItemDataRole.DisplayRole) for column in range(len(TEST_COLUMNS))]
     assert cells == predicted_cells
+
+
+@pytest.mark.parametrize(
+    "row, predicted_colors",
+    [
+        pytest.param(0, [AMBER, None, None, None, None], id="default"),
+        pytest.param(1, [GREY, GREY, GREY, GREY, GREY], id="irregular"),
+        pytest.param(6,[AMBER, None, None, None, None], id="Last7")
+    ]
+)
+def test_data_foreground_role(
+        table_model: BroadcastTableModel,
+        row: int,
+        predicted_colors: list[QColor | None],
+) -> None:
+    colors = [table_model.data(table_model.index(row,column), Qt.ItemDataRole.ForegroundRole) for column in range(len(TEST_COLUMNS))]
+    assert colors == predicted_colors
+
