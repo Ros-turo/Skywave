@@ -1,6 +1,3 @@
-from collections.abc import Callable
-from typing import List
-
 import pytest
 from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtGui import QFont, QColor
@@ -8,9 +5,8 @@ from PySide6.QtWidgets import QApplication
 from pytestqt.modeltest import ModelTester
 from pytestqt.plugin import qapp, qtmodeltester
 
-from skywave.eibi.formatter import format_regularity, format_language
-from skywave.eibi.model import Broadcast, StationData
-from skywave.ui.table_model import BroadcastTableModel, AMBER, GREY
+from skywave.eibi.model import Broadcast
+from skywave.ui.table_model import BroadcastTableModel, AMBER, GREY, FONTS_FAMILY
 
 TEST_COLUMNS = ["kHz","Station","Time","Days","Language"]
 
@@ -22,7 +18,7 @@ def test_table_model_with_qt_model_tester(
         table_model: BroadcastTableModel,
         qtmodeltester: ModelTester
 ) -> None:
-    qtmodeltester.check(table_model)
+    qtmodeltester.check(table_model)    # type: ignore[no-untyped-call]
     table_model.actualize_table(Broadcast())
 
 def test_horizontal_header_data_in_range(
@@ -47,8 +43,8 @@ def test_horizontal_header_data_out_of_range(
         table_model: BroadcastTableModel,
         section: int,
 ) -> None:
-    header_data = table_model.headerData(section, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole)
-    assert header_data is None
+    horizontal_header_data = table_model.headerData(section, Qt.Orientation.Horizontal, Qt.ItemDataRole.DisplayRole)
+    assert horizontal_header_data is None
 
 
 
@@ -102,3 +98,29 @@ def test_data_foreground_role(
     colors = [table_model.data(table_model.index(row,column), Qt.ItemDataRole.ForegroundRole) for column in range(len(TEST_COLUMNS))]
     assert colors == predicted_colors
 
+
+@pytest.mark.parametrize(
+    "row",
+    [pytest.param(row, id=f"Station with row {row}") for row in range(7)]
+)
+@pytest.mark.parametrize(
+    "column, predicted_font",
+    [
+        pytest.param(0, FONTS_FAMILY, id="frequency"),
+        pytest.param(1,None, id="station name"),
+        pytest.param(2, FONTS_FAMILY, id="time"),
+        pytest.param(3, None, id="days"),
+        pytest.param(4, None, id="language"),
+    ]
+)
+def test_data_font_role(
+        table_model: BroadcastTableModel,
+        row: int,
+        column: int,
+        predicted_font: list[str] | None,
+) -> None:
+    asserting_font = table_model.data(table_model.index(row ,column), Qt.ItemDataRole.FontRole)
+    if isinstance(asserting_font, QFont):
+        assert asserting_font.families() == predicted_font
+    else:
+        assert asserting_font == predicted_font

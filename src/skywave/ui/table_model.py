@@ -8,6 +8,7 @@ from skywave.eibi.formatter import format_regularity, format_language
 
 AMBER = QColor("#F2A93B")
 GREY = QColor("#8C877C")
+FONTS_FAMILY = ['IBM Plex Mono', 'DejaVu Sans Mono', 'monospace']
 
 class BroadcastTableModel(QAbstractTableModel):
 
@@ -27,7 +28,7 @@ class BroadcastTableModel(QAbstractTableModel):
 
     def setup_font(self) -> None:
         self.mono = QFont()
-        self.mono.setFamilies(["IBM Plex Mono", "DejaVu Sans Mono", "monospace"])
+        self.mono.setFamilies(FONTS_FAMILY)
         self.mono.setStyleHint(QFont.StyleHint.Monospace)
 
     def rowCount(self, parent: QModelIndex | QPersistentModelIndex = QModelIndex()) -> int:
