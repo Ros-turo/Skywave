@@ -1,20 +1,39 @@
+from collections.abc import Callable
+from datetime import time
+
 import pytest
 from PySide6.QtCore import Qt, QModelIndex
 from PySide6.QtGui import QFont, QColor
-from PySide6.QtWidgets import QApplication
 from pytestqt.modeltest import ModelTester
-from pytestqt.plugin import qapp, qtmodeltester
+from pytestqt.plugin import qtmodeltester
 from pytestqt.qtbot import QtBot
 
-from skywave.eibi.model import Broadcast
+from skywave.eibi.model import Broadcast, EVERY_DAY
 from skywave.ui.table_model import BroadcastTableModel, AMBER, GREY, FONTS_FAMILY, Column
-from tests.conftest import make_station
+from tests.helpers import make_station
 
 TEST_COLUMNS = ["kHz","Station","Time","Days","Language"]
 
+@pytest.fixture(scope="function")
+def broadcast_for_table_model() -> Broadcast:
+    broadcast = Broadcast()
+    broadcast.append_station(make_station(regularity=EVERY_DAY ,language=['English']))
+    broadcast.append_station(make_station(regularity="irregular",language=['English']))
+    broadcast.append_station(make_station(frequency=100.5,language=['English']))
+    broadcast.append_station(make_station(language=['English', 'Russia']))
+    broadcast.append_station(make_station(language=None))
+    broadcast.append_station(make_station(start=time(23,50), end=time(1,00)))
+    broadcast.append_station(make_station(regularity="Last7"))
+    broadcast.append_station(make_station(regularity=[0,6]))
+    return broadcast
+
 @pytest.fixture
-def table_model(simple_broadcast_data: Broadcast, qapp: QApplication) -> BroadcastTableModel:
-    return BroadcastTableModel(simple_broadcast_data)
+def table_model(
+        table_model_maker: Callable[[Broadcast], BroadcastTableModel],
+        broadcast_for_table_model: Broadcast
+) -> BroadcastTableModel:
+    return table_model_maker(broadcast_for_table_model)
+
 
 def test_table_model_with_qt_model_tester(
         table_model: BroadcastTableModel,
@@ -134,7 +153,7 @@ def test_data_non_exist_index_return_none(
     data = table_model.data(index)
     assert data is None
 
-def test_actualize_table_send_reset_signal_and_get_new_rows(
+def test_actualize_table_send_reset_signal(
         table_model: BroadcastTableModel,
         qtbot: QtBot
 ) -> None:

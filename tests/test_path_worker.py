@@ -3,7 +3,7 @@ from itertools import product
 from pathlib import Path
 
 from skywave.exceptions import ParsingError
-from skywave.path_worker import get_local_csv_files, remove_old_csv_files_and_return_newest_one, \
+from skywave.path_worker import get_local_csv_files, \
     remove_old_csv_files_and_return_newest_one, get_sorted_csv_files, get_season_from_filename, \
     get_filename_from_season, rotate_season, get_new_postfix
 
