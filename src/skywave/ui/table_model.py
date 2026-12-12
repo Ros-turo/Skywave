@@ -1,4 +1,5 @@
-from typing import Callable, List, Any
+from enum import IntEnum
+from typing import Callable
 
 from PySide6.QtCore import QAbstractTableModel, Qt, QModelIndex, QPersistentModelIndex, QObject
 from PySide6.QtGui import QColor, QFont
@@ -9,6 +10,13 @@ from skywave.eibi.formatter import format_regularity, format_language
 AMBER = QColor("#F2A93B")
 GREY = QColor("#8C877C")
 FONTS_FAMILY = ['IBM Plex Mono', 'DejaVu Sans Mono', 'monospace']
+
+class Column(IntEnum):
+    FREQUENCY = 0
+    STATION = 1
+    TIME = 2
+    DAYS = 3
+    LANGUAGE = 4
 
 class BroadcastTableModel(QAbstractTableModel):
 
@@ -22,7 +30,6 @@ class BroadcastTableModel(QAbstractTableModel):
 
     def __init__(self, rows: Broadcast, parent: QObject | None = None) -> None:
         super().__init__(parent)
-        self.main_window = parent
         self.rows = rows
         self.setup_font()
 
@@ -60,9 +67,9 @@ class BroadcastTableModel(QAbstractTableModel):
             station = self.rows[index.row()]
             if station.regularity == "irregular":
                 return GREY
-            if index.column() == 0:
+            if index.column() == Column.FREQUENCY:
                 return AMBER
-        if role == Qt.ItemDataRole.FontRole and index.column() in (0, 2):
+        if role == Qt.ItemDataRole.FontRole and index.column() in (Column.FREQUENCY, Column.TIME):
             return self.mono  # frekvence a čas monospace
         return None
 

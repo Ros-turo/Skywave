@@ -4,9 +4,11 @@ from PySide6.QtGui import QFont, QColor
 from PySide6.QtWidgets import QApplication
 from pytestqt.modeltest import ModelTester
 from pytestqt.plugin import qapp, qtmodeltester
+from pytestqt.qtbot import QtBot
 
 from skywave.eibi.model import Broadcast
-from skywave.ui.table_model import BroadcastTableModel, AMBER, GREY, FONTS_FAMILY
+from skywave.ui.table_model import BroadcastTableModel, AMBER, GREY, FONTS_FAMILY, Column
+from tests.conftest import make_station
 
 TEST_COLUMNS = ["kHz","Station","Time","Days","Language"]
 
@@ -106,11 +108,11 @@ def test_data_foreground_role(
 @pytest.mark.parametrize(
     "column, predicted_font",
     [
-        pytest.param(0, FONTS_FAMILY, id="frequency"),
-        pytest.param(1,None, id="station name"),
-        pytest.param(2, FONTS_FAMILY, id="time"),
-        pytest.param(3, None, id="days"),
-        pytest.param(4, None, id="language"),
+        pytest.param(Column.FREQUENCY, FONTS_FAMILY, id="frequency"),
+        pytest.param(Column.STATION,None, id="station name"),
+        pytest.param(Column.TIME, FONTS_FAMILY, id="time"),
+        pytest.param(Column.DAYS, None, id="days"),
+        pytest.param(Column.LANGUAGE, None, id="language"),
     ]
 )
 def test_data_font_role(
@@ -124,3 +126,32 @@ def test_data_font_role(
         assert asserting_font.families() == predicted_font
     else:
         assert asserting_font == predicted_font
+
+def test_data_non_exist_index_return_none(
+        table_model: BroadcastTableModel,
+) -> None:
+    index = table_model.index(9999, 0)
+    data = table_model.data(index)
+    assert data is None
+
+def test_actualize_table_send_reset_signal_and_get_new_rows(
+        table_model: BroadcastTableModel,
+        qtbot: QtBot
+) -> None:
+    with qtbot.waitSignal(table_model.modelReset, timeout=1000):
+        table_model.actualize_table(Broadcast())
+
+def test_actualize_table_get_new_rows(
+        table_model: BroadcastTableModel,
+) -> None:
+    new_broadcast = Broadcast()
+    new_station_names = ["Test_new_station_0", "Test_new_station_1"]
+    new_broadcast.append_station(make_station(station=new_station_names[0]))
+    new_broadcast.append_station(make_station(station=new_station_names[1]))
+    table_model.actualize_table(new_broadcast)
+    assert table_model.rowCount() == 2
+    station_names_in_table = [table_model.data(table_model.index(row, Column.STATION), Qt.ItemDataRole.DisplayRole) for row in range(len(new_station_names))]
+    assert station_names_in_table == new_station_names
+
+
+
