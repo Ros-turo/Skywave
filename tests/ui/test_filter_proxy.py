@@ -147,6 +147,12 @@ def test_reset_on_air_filter(
     proxy_view = proxy_station_names(proxy)
     assert proxy_view == broadcast_station_names
 
-#TODO: proxy.sort
+def test_proxy_frequency_sorting(
+        proxy: BroadcastFilterProxyModel
+) -> None:
+    proxy.sort(Column.FREQUENCY)
+    proxy_view = proxy_station_names(proxy)
+    assert proxy_view == ["Voice of Russia", "Voice of Africa", "BBC", "Voice of America", "Voice of Korea"]
+
 #TODO: proxy.set_text + proxy.set_language
 #TODO: table.actualize_model -> proxy.set_text
