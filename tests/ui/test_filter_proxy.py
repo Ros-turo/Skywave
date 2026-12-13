@@ -147,6 +147,28 @@ def test_reset_on_air_filter(
     proxy_view = proxy_station_names(proxy)
     assert proxy_view == broadcast_station_names
 
+@pytest.mark.parametrize(
+    "language, text, now, expected_stations",
+    [
+        pytest.param("Russia", "Voice", None, ["Voice of Russia"], id="language + text"),
+        pytest.param(None, "Voice", MON_NOON, ["Voice of Korea"], id="now + text"),
+        pytest.param("English", "", SUN_LATE, ["Voice of Russia"], id="now + language"),
+    ]
+)
+def test_filter_combination(
+        proxy: BroadcastFilterProxyModel,
+        language: str | None,
+        text: str,
+        now: datetime | None,
+        expected_stations: list[str]
+) -> None:
+    proxy.set_language(language)
+    proxy.set_text(text)
+    proxy.set_now(now)
+    proxy_view = proxy_station_names(proxy)
+    assert proxy_view == expected_stations
+
+
 def test_proxy_frequency_sorting(
         proxy: BroadcastFilterProxyModel
 ) -> None:
@@ -154,5 +176,4 @@ def test_proxy_frequency_sorting(
     proxy_view = proxy_station_names(proxy)
     assert proxy_view == ["Voice of Russia", "Voice of Africa", "BBC", "Voice of America", "Voice of Korea"]
 
-#TODO: proxy.set_text + proxy.set_language
 #TODO: table.actualize_model -> proxy.set_text
