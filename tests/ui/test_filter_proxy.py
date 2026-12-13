@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import time, datetime
+from typing import cast
 
 import pytest
 from PySide6.QtCore import Qt
@@ -176,4 +177,15 @@ def test_proxy_frequency_sorting(
     proxy_view = proxy_station_names(proxy)
     assert proxy_view == ["Voice of Russia", "Voice of Africa", "BBC", "Voice of America", "Voice of Korea"]
 
-#TODO: table.actualize_model -> proxy.set_text
+
+def test_proxy_see_actualized_table(
+        proxy: BroadcastFilterProxyModel
+) -> None:
+    proxy.set_text("brand")
+    assert proxy_station_names(proxy) == []
+    new_broadcast = Broadcast()
+    new_broadcast.append_station(make_station(station="New_station"))
+    new_broadcast.append_station(make_station(station="Brand_new_station"))
+    proxy.table_model.actualize_table(new_broadcast)
+    proxy_view = proxy_station_names(proxy)
+    assert proxy_view == ["Brand_new_station"]

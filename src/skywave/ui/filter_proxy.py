@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import cast
+from typing import cast, overload
 
 from PySide6.QtCore import QSortFilterProxyModel, QModelIndex, QPersistentModelIndex, QObject
 
@@ -14,6 +14,13 @@ class BroadcastFilterProxyModel(QSortFilterProxyModel):
         self._text = ""
         self._language: str | None  = None
         self._now: datetime | None = None
+
+    @property
+    def table_model(self) -> BroadcastTableModel:
+        model = self.sourceModel()
+        if isinstance(model, BroadcastTableModel):
+            return model
+        raise TypeError(f"sourceModel should be a BroadcastTableModel, instead get {type(model).__name__}")
 
     def set_text(self, text: str) -> None:
         self.beginFilterChange()
@@ -31,6 +38,5 @@ class BroadcastFilterProxyModel(QSortFilterProxyModel):
         self.endFilterChange(self.Direction.Rows)
 
     def filterAcceptsRow(self, source_row: int, source_parent: QModelIndex | QPersistentModelIndex) -> bool:
-        model = cast(BroadcastTableModel, self.sourceModel())
-        station = model.rows[source_row]
+        station = self.table_model.rows[source_row]
         return match_station_name(station, self._text) and match_language(station, self._language) and (self._now is None or is_on_air(station, self._now))
