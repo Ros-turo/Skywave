@@ -10,7 +10,7 @@ def match_station_name(station_data: StationData, matching_name: str) -> bool:
     return matching_name.casefold() in station_data.station.casefold()
 
 def match_language(station_data: StationData, matching_language: str | None) -> bool:
-    if matching_language is None:
+    if matching_language is None or not matching_language:
         return True
     elif station_data.language is None:
         return False

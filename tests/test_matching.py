@@ -3,10 +3,8 @@ from datetime import datetime, time, timezone
 
 from skywave.eibi.matching import match_station_name, match_language, is_on_air
 from skywave.eibi.model import StationData
-from tests.helpers import make_station
+from tests.helpers import make_station, MON_NOON, SUN_LATE
 
-MON_NOON = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
-SUN_LATE = datetime(2026, 11, 15, 23, 59, 30, tzinfo=timezone.utc)
 
 
 @pytest.fixture

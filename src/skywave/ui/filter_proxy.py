@@ -16,16 +16,19 @@ class BroadcastFilterProxyModel(QSortFilterProxyModel):
         self._now: datetime | None = None
 
     def set_text(self, text: str) -> None:
+        self.beginFilterChange()
         self._text = text
-        self.invalidateFilter()
+        self.endFilterChange(self.Direction.Rows)
 
-    def set_language(self, language: str) -> None:
+    def set_language(self, language: str | None) -> None:
+        self.beginFilterChange()
         self._language = language
-        self.invalidateFilter()
+        self.endFilterChange(QSortFilterProxyModel.Direction.Rows)
 
     def set_now(self, now: datetime | None) -> None:
+        self.beginFilterChange()
         self._now = now
-        self.invalidateFilter()
+        self.endFilterChange(self.Direction.Rows)
 
     def filterAcceptsRow(self, source_row: int, source_parent: QModelIndex | QPersistentModelIndex) -> bool:
         model = cast(BroadcastTableModel, self.sourceModel())

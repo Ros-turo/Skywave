@@ -1,8 +1,10 @@
-from datetime import time
+from datetime import time, datetime, timezone
 from typing import Literal
 
 from skywave.eibi.model import EVERY_DAY, StationData
 
+MON_NOON = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
+SUN_LATE = datetime(2026, 11, 15, 23, 59, 30, tzinfo=timezone.utc)
 
 def make_station(
         frequency: float = 1000,
