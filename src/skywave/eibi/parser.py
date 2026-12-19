@@ -12,7 +12,7 @@ from skywave.exceptions import NotWeekdayPeriodError
 from skywave.eibi.model import Broadcast, StationData, EVERY_DAY
 from skywave.settings import settings
 
-
+#TODO: column 9 in .csv with value 8 is inactive broadcast
 class Weekday(Enum):
     Mo = 0
     Tu = 1
