@@ -8,6 +8,7 @@ from requests import HTTPError, ConnectionError
 from skywave.path_worker import get_new_postfix
 from skywave.settings import settings
 
+#TODO: timeout on http request
 
 class EibiAPI:
 

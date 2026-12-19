@@ -1,6 +1,8 @@
 import sys
+from collections.abc import Sequence, Callable
+
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, QObject
 
 from skywave.eibi.http_layer import EibiAPI
 from skywave.eibi.model import Broadcast
@@ -43,16 +45,22 @@ def setup_gui(broadcast: Broadcast) -> None:
     window = MainWindow(broadcast)
     window.show()
     worker = worker_setup(window)
+    app_teardown(app, worker.wait)
     QTimer.singleShot(0, worker.start)
     sys.exit(app.exec())
+
+def app_teardown(app: QApplication, *cleanup_callbacks: Callable[[], object]) -> None:
+    for callback in cleanup_callbacks:
+        app.aboutToQuit.connect(callback)
+
 
 def worker_setup(window: MainWindow) -> Worker:
 
     csv_loader = Loader(EibiAPI())
     csv_loader.broadcast_downloaded.connect(window.on_download_csv)
+    csv_loader.load_failed.connect(window.error_in_statusbar)
     worker = Worker(csv_loader)
     worker.started.connect(window.start_download_csv)
-    worker.finished.connect(window.finish_download_csv)
     return worker
 
 

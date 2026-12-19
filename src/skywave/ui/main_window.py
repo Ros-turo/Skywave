@@ -21,7 +21,7 @@ from skywave.eibi.model import Broadcast
 from skywave.eibi.parser import language_json_to_dict
 from skywave.settings import settings
 from skywave.ui.filter_proxy import BroadcastFilterProxyModel
-from skywave.ui.table_model import BroadcastTableModel
+from skywave.ui.table_model import BroadcastTableModel, Column
 
 W = TypeVar("W", bound=QWidget)
 
@@ -161,9 +161,9 @@ class MainWindow(QMainWindow):
         header.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         header.setResizeContentsPrecision(200)
         header.setStretchLastSection(False)
-        for column in (0, 2, 3, 4):
+        for column in (Column.FREQUENCY, Column.TIME, Column.DAYS, Column.LANGUAGE):
             self.table.resizeColumnToContents(column)
-        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(Column.STATION, QHeaderView.ResizeMode.Stretch)
 
     def open_stream(self, proxy_index: QModelIndex) -> None:
         source_index = self.proxy.mapToSource(proxy_index)
@@ -178,7 +178,8 @@ class MainWindow(QMainWindow):
     def on_download_csv(self, broadcast: Broadcast) -> None:
         self.statusBar().showMessage("Actualize broadcast")
         self.model.actualize_table(broadcast)
+        self.statusBar().showMessage("Ready")
         self.setup_table_header()
 
-    def finish_download_csv(self) -> None:
-        self.statusBar().showMessage("Ready")
+    def error_in_statusbar(self, error_message: str) -> None:
+        self.statusBar().showMessage(error_message)
