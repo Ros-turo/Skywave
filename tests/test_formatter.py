@@ -1,8 +1,9 @@
 import pytest
 
 from skywave.eibi.formatter import format_language, format_regularity
-from skywave.eibi.model import StationData, EVERY_DAY
+from skywave.eibi.model import EVERY_DAY, StationData
 from tests.helpers import make_station
+
 
 @pytest.mark.parametrize(
     "station, expected",

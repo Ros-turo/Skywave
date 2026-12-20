@@ -1,10 +1,10 @@
+from datetime import datetime, time
+
 import pytest
-from datetime import datetime, time, timezone
 
-from skywave.eibi.matching import match_station_name, match_language, is_on_air
+from skywave.eibi.matching import is_on_air, match_language, match_station_name
 from skywave.eibi.model import StationData
-from tests.helpers import make_station, MON_NOON, SUN_LATE
-
+from tests.helpers import MON_NOON, SUN_LATE, make_station
 
 
 @pytest.fixture

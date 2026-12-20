@@ -1,5 +1,4 @@
-from datetime import datetime, timedelta, time, timezone
-from typing import List, Literal
+from datetime import datetime, time, timedelta
 
 from skywave.eibi.model import StationData
 
@@ -19,18 +18,18 @@ def match_language(station_data: StationData, matching_language: str | None) -> 
             return True
     return False
 
-def is_target_day_in_regularity(regularity: List[int], target_day: datetime) -> bool:
+def is_target_day_in_regularity(regularity: list[int], target_day: datetime) -> bool:
     weekday = target_day.weekday()
     return weekday in regularity
 
-def is_today_station_on_air(regularity: List[int], station_data: StationData, today: datetime) -> bool:
+def is_today_station_on_air(regularity: list[int], station_data: StationData, today: datetime) -> bool:
     air_time = today.time()
     if is_target_day_in_regularity(regularity, today):
         if station_data.start_time <= air_time and (station_data.is_day_bridging or air_time <= station_data.end_time):
             return True
     return False
 
-def is_yesterday_station_on_air(regularity: List[int], station_data: StationData, yesterday: datetime) -> bool:
+def is_yesterday_station_on_air(regularity: list[int], station_data: StationData, yesterday: datetime) -> bool:
     air_time = yesterday.time()
     if is_target_day_in_regularity(regularity, yesterday) and station_data.is_day_bridging:
         if air_time <= station_data.end_time:

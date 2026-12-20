@@ -3,7 +3,7 @@ from pathlib import Path
 from platformdirs import user_data_path
 
 
-class DataPath():
+class DataPath:
 
     HERE = Path(__file__).resolve().parent
     LANGUAGE_CODES = HERE / "eibi" / "data" / "language_codes.json"
@@ -19,7 +19,7 @@ class DataPath():
 
 
 
-class Settings():
+class Settings:
 
     STREAM_SITE_URL:str = 'http://websdr.ewi.utwente.nl:8901/' #'http://websdr.ewi.utwente.nl:8901/?tune=1234am'
     SHORT_WAVE_URL:str = 'https://www.short-wave.info/index.php'

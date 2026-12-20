@@ -1,6 +1,5 @@
-from typing import List
 
-from skywave.eibi.model import StationData, EVERY_DAY
+from skywave.eibi.model import EVERY_DAY, StationData
 from skywave.eibi.parser import Weekday
 
 
@@ -15,7 +14,7 @@ def format_regularity(station: StationData) -> str:
         case _ :
             return ""
 
-def format_list_regularity(regularity: List[int]) -> str:
+def format_list_regularity(regularity: list[int]) -> str:
     if set(regularity) == set(EVERY_DAY):
         return "Every day"
     return " ".join(Weekday(day).name for day in sorted(regularity))

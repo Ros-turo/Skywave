@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TypeVar
 
 from PySide6.QtCore import QModelIndex, Qt, QTimer, QUrl
@@ -40,7 +40,7 @@ def filling_language_combo_box(combo_box: QComboBox) -> None:
         combo_box.addItem(language, userData=language)
 
 def utc_now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 class MainWindow(QMainWindow):
     def __init__(self, broadcast: Broadcast, clock: Callable[[], datetime] = utc_now) -> None:
@@ -144,7 +144,7 @@ class MainWindow(QMainWindow):
                 self.proxy.set_now(now)
 
     def setup_table(self) -> None:
-        self.table = QTableView()
+        self.table = named(QTableView(), "table")
         self.model = BroadcastTableModel(self.broadcast, self)
         self.proxy = BroadcastFilterProxyModel(self)
         self.proxy.setSourceModel(self.model)

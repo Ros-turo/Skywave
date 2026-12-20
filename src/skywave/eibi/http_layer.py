@@ -2,8 +2,7 @@ import os
 from pathlib import Path
 
 import requests
-
-from requests import HTTPError, ConnectionError
+from requests import ConnectionError, HTTPError
 
 from skywave.path_worker import get_new_postfix
 from skywave.settings import settings
@@ -60,7 +59,6 @@ class EibiAPI:
         data = fetch_url(settings.EIBI_README_URL)
         with open(path, "w", encoding="utf-8") as f:
             f.write(data)
-        return None
 
     @staticmethod
     def bytes_to_str(data: bytes) -> str:

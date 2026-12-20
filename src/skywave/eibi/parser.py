@@ -1,16 +1,17 @@
 import csv
 import json
-from collections.abc import Sequence
-from datetime import time
 import os
 from abc import ABC, abstractmethod
+from collections.abc import Sequence
+from datetime import time
 from enum import Enum
 from pathlib import Path
-from typing import List, cast, Literal, TextIO
+from typing import Literal, TextIO, cast
 
+from skywave.eibi.model import EVERY_DAY, Broadcast, StationData
 from skywave.exceptions import NotWeekdayPeriodError
-from skywave.eibi.model import Broadcast, StationData, EVERY_DAY
 from skywave.settings import settings
+
 
 #TODO: column 9 in .csv with value 8 is inactive broadcast
 class Weekday(Enum):
@@ -44,7 +45,7 @@ class Parser(ABC):
     def parse_file(self) -> Broadcast: ...
 
     @abstractmethod
-    def parse_row(self, row: List[str]) -> StationData: ...
+    def parse_row(self, row: list[str]) -> StationData: ...
 
     @abstractmethod
     def get_time(self, time_row: str) -> tuple[time, time]: ...
@@ -53,13 +54,13 @@ class Parser(ABC):
     def get_station(self, station_row: str) -> str: ...
 
     @abstractmethod
-    def get_language(self, lng:str) -> List[str] | None: ...
+    def get_language(self, lng:str) -> list[str] | None: ...
 
     @abstractmethod
     def get_frequency(self, frequency_row: str) -> float | int: ...
 
     @abstractmethod
-    def get_regularity(self, days_row: str) -> List[int] | str: ...
+    def get_regularity(self, days_row: str) -> list[int] | str: ...
 
 
 class EibiParser(Parser):
@@ -75,7 +76,7 @@ class EibiParser(Parser):
 
         return broadcast
 
-    def parse_row(self, row: List[str]) -> StationData:
+    def parse_row(self, row: list[str]) -> StationData:
         frequency = self.get_frequency(row[0])
         start_time, end_time = self.get_time(row[1])
         regularity = self.get_regularity(row[2])
@@ -108,7 +109,7 @@ class EibiParser(Parser):
     def get_frequency(self, frequency_row: str) -> float | int:
         return float(frequency_row)
 
-    def get_language(self, lng: str) -> List[str] | None:
+    def get_language(self, lng: str) -> list[str] | None:
         if not lng:
             return None
 
@@ -121,7 +122,7 @@ class EibiParser(Parser):
                 language_result.append(language)
         return language_result
 
-    def get_regularity(self, days_row: str) -> List[int] |  Literal["irregular"] | Literal["Last7"]:
+    def get_regularity(self, days_row: str) -> Literal["irregular", "Last7"] | list[int]:
         #dayday - 4pismena 2dny
         #Last7 - posledni nedele, today + weekday of 1fs in month(except Sunday, -1) = 28
 

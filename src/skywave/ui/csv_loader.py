@@ -1,4 +1,3 @@
-import time
 from pathlib import Path
 from typing import Protocol
 
@@ -6,6 +5,7 @@ from PySide6.QtCore import QObject, QThread, Signal
 
 from skywave.eibi.model import Broadcast
 from skywave.eibi.parser import EibiParser
+
 
 class Loader_Eibi_API(Protocol):
 

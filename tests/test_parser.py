@@ -1,11 +1,13 @@
 import csv
+import os
+from collections.abc import Generator
 from datetime import time
 from pathlib import Path
-from typing import Generator, List
 
 import pytest
-import os
+
 from skywave.eibi.parser import EibiParser
+
 
 @pytest.fixture
 def path_test_csv(tmp_path: Path) -> Path:
@@ -74,7 +76,7 @@ def test_eibi_parser_get_time(
 def test_eibi_parser_get_regularity(
         test_mock_data: None,
         mock_days:str,
-        expected_value: List[int] | str,
+        expected_value: list[int] | str,
         path_test_csv: Path
 ) -> None:
     parser = EibiParser(path_test_csv)

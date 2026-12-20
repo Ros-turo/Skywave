@@ -1,16 +1,14 @@
 from collections.abc import Callable
-from datetime import time, datetime
-from typing import cast
+from datetime import datetime, time
 
 import pytest
 from PySide6.QtCore import Qt
-from pytestqt.plugin import qtmodeltester
 from pytestqt.modeltest import ModelTester
 
 from skywave.eibi.model import Broadcast
 from skywave.ui.filter_proxy import BroadcastFilterProxyModel
 from skywave.ui.table_model import BroadcastTableModel, Column
-from tests.helpers import make_station, MON_NOON, SUN_LATE
+from tests.helpers import MON_NOON, SUN_LATE, make_station
 
 
 @pytest.fixture

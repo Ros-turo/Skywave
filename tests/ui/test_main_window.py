@@ -3,10 +3,11 @@ from datetime import datetime
 from typing import TypeVar
 
 import pytest
-from PySide6.QtCore import Qt, QAbstractItemModel
+from PySide6.QtCore import QAbstractItemModel, Qt, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import QComboBox, QLineEdit, QPushButton, QTableView
+from pytest import MonkeyPatch
 from pytestqt.qtbot import QtBot
-
-from PySide6.QtWidgets import QLineEdit, QPushButton, QComboBox
 
 from skywave.eibi.model import Broadcast
 from skywave.ui.filter_proxy import BroadcastFilterProxyModel
@@ -168,6 +169,40 @@ def test_now_toggle_enabled(
     now_toggle_turnoff(now_toggle, qtbot)
     assert_stations_names_by_default(proxy)
 
+
+def test_main_window_open_stream(
+        main_window: MainWindow,
+        proxy: BroadcastFilterProxyModel,
+        search_line: QLineEdit,
+        qtbot: QtBot,
+        monkeypatch: MonkeyPatch,
+) -> None:
+    with qtbot.waitExposed(main_window):
+        main_window.show()
+
+    qtbot.keyClicks(search_line, "Radio Prague")
+    index = proxy.index(0, Column.FREQUENCY)
+
+    main_table = child_not_none_assert(main_window.findChild(QTableView, "table"))
+    rect = main_table.visualRect(index)
+    center = rect.center()
+
+    opened_urls: list[str] = []
+    def record_url(url: QUrl) -> None:
+        opened_urls.append(url.toString())
+
+    monkeypatch.setattr(QDesktopServices, "openUrl", record_url)
+
+    status_bar_msg = "6055 kHz · Radio Prague"
+    assert main_window.statusBar().currentMessage() != status_bar_msg
+
+    qtbot.mouseClick(main_table.viewport(), Qt.MouseButton.LeftButton, pos=center)
+    qtbot.mouseDClick(main_table.viewport(), Qt.MouseButton.LeftButton, pos=center)
+
+    assert opened_urls == ['http://websdr.ewi.utwente.nl:8901/?tune=6055.0am']
+    assert main_window.statusBar().currentMessage() == status_bar_msg
+
+
 def test_main_window_react_on_download_csv(
         main_window: MainWindow,
         proxy: BroadcastFilterProxyModel,
@@ -184,6 +219,7 @@ def test_main_window_react_on_download_csv(
     assert new_model_data == ["not original BBC"]
 
     assert main_window.statusBar().currentMessage() == "Ready"
+
 
 def test_main_window_filtering_work_after_download_csv(
         main_window: MainWindow,
@@ -203,4 +239,17 @@ def test_main_window_filtering_work_after_download_csv(
     new_proxy_data = model_station_names(proxy)
     assert new_proxy_data == ["not original BBC"]
 
+def test_main_window_start_download_csv_msg_into_status_bar(
+        main_window: MainWindow,
+) -> None:
+    start_download_msg = "Look up for new csv file"
+    assert main_window.statusBar().currentMessage() != start_download_msg
+    main_window.start_download_csv()
+    assert main_window.statusBar().currentMessage() == start_download_msg
 
+def test_main_window_error_msg_into_status_bar(
+        main_window: MainWindow,
+) -> None:
+    error_msg = "This is an error message"
+    main_window.error_in_statusbar(error_msg)
+    assert main_window.statusBar().currentMessage() == error_msg

@@ -1,9 +1,13 @@
 from datetime import datetime
-from typing import cast, overload
 
-from PySide6.QtCore import QSortFilterProxyModel, QModelIndex, QPersistentModelIndex, QObject
+from PySide6.QtCore import (
+    QModelIndex,
+    QObject,
+    QPersistentModelIndex,
+    QSortFilterProxyModel,
+)
 
-from skywave.eibi.matching import match_station_name, match_language, is_on_air
+from skywave.eibi.matching import is_on_air, match_language, match_station_name
 from skywave.ui.table_model import BroadcastTableModel
 
 

@@ -1,6 +1,7 @@
-from dataclasses import dataclass, Field
+from collections.abc import Generator
+from dataclasses import dataclass
 from datetime import time
-from typing import List, Literal, Iterator, Self, Generator
+from typing import Literal
 
 EVERY_DAY = [0,1,2,3,4,5,6]
 
@@ -9,9 +10,9 @@ class StationData:
     frequency: float | int
     start_time: time
     end_time: time
-    regularity: List[int] | Literal["irregular"] | Literal["Last7"]
+    regularity: Literal["irregular", "Last7"] | list[int]
     station: str
-    language: List[str] | None = None
+    language: list[str] | None = None
 
     @property
     def is_day_bridging(self) -> bool:
@@ -22,7 +23,7 @@ class StationData:
 class Broadcast:
 
     def __init__(self) -> None:
-        self.broadcast_list: List[StationData] = []
+        self.broadcast_list: list[StationData] = []
 
     def __str__(self) -> str:
         return str(self.broadcast_list)

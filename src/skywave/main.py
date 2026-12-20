@@ -1,17 +1,20 @@
 import sys
-from collections.abc import Sequence, Callable
+from collections.abc import Callable
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
-from PySide6.QtCore import QTimer, QObject
 
 from skywave.eibi.http_layer import EibiAPI
 from skywave.eibi.model import Broadcast
 from skywave.eibi.parser import EibiParser
-from skywave.path_worker import get_local_csv_files, remove_old_csv_files_and_return_newest_one
+from skywave.path_worker import (
+    get_local_csv_files,
+    remove_old_csv_files_and_return_newest_one,
+)
 from skywave.settings import settings
 from skywave.ui.csv_loader import Loader, Worker
-
 from skywave.ui.main_window import MainWindow
+
 
 def main() -> None:
     setup()

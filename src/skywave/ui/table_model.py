@@ -1,11 +1,17 @@
+from collections.abc import Callable
 from enum import IntEnum
-from typing import Callable
 
-from PySide6.QtCore import QAbstractTableModel, Qt, QModelIndex, QPersistentModelIndex, QObject
+from PySide6.QtCore import (
+    QAbstractTableModel,
+    QModelIndex,
+    QObject,
+    QPersistentModelIndex,
+    Qt,
+)
 from PySide6.QtGui import QColor, QFont
 
+from skywave.eibi.formatter import format_language, format_regularity
 from skywave.eibi.model import Broadcast, StationData
-from skywave.eibi.formatter import format_regularity, format_language
 
 AMBER = QColor("#F2A93B")
 GREY = QColor("#8C877C")

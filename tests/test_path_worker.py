@@ -1,11 +1,18 @@
-import pytest
 from itertools import product
 from pathlib import Path
 
+import pytest
+
 from skywave.exceptions import ParsingError
-from skywave.path_worker import get_local_csv_files, \
-    remove_old_csv_files_and_return_newest_one, get_sorted_csv_files, get_season_from_filename, \
-    get_filename_from_season, rotate_season, get_new_postfix
+from skywave.path_worker import (
+    get_filename_from_season,
+    get_local_csv_files,
+    get_new_postfix,
+    get_season_from_filename,
+    get_sorted_csv_files,
+    remove_old_csv_files_and_return_newest_one,
+    rotate_season,
+)
 
 
 @pytest.fixture

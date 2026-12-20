@@ -2,14 +2,19 @@ from collections.abc import Callable
 from datetime import time
 
 import pytest
-from PySide6.QtCore import Qt, QModelIndex
-from PySide6.QtGui import QFont, QColor
+from PySide6.QtCore import QModelIndex, Qt
+from PySide6.QtGui import QColor, QFont
 from pytestqt.modeltest import ModelTester
-from pytestqt.plugin import qtmodeltester
 from pytestqt.qtbot import QtBot
 
-from skywave.eibi.model import Broadcast, EVERY_DAY
-from skywave.ui.table_model import BroadcastTableModel, AMBER, GREY, FONTS_FAMILY, Column
+from skywave.eibi.model import EVERY_DAY, Broadcast
+from skywave.ui.table_model import (
+    AMBER,
+    FONTS_FAMILY,
+    GREY,
+    BroadcastTableModel,
+    Column,
+)
 from tests.helpers import make_station
 
 TEST_COLUMNS = ["kHz","Station","Time","Days","Language"]
