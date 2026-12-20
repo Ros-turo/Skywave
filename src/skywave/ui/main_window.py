@@ -94,12 +94,12 @@ class MainWindow(QMainWindow):
     def setup_filter_bar(self) -> QWidget:
         filter_bar = named(QWidget(), "filterBar")
 
-        self.search = QLineEdit()
+        self.search = named(QLineEdit(), "searchLine")
         self.search.setPlaceholderText("Search station…")
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(self.proxy.set_text)
 
-        self.language = QComboBox()
+        self.language = named(QComboBox(), "languageBox")
         filling_language_combo_box(self.language)
         self.language.setCurrentIndex(0)
         self.language.setMinimumWidth(220)

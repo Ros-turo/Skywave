@@ -1,10 +1,18 @@
 from datetime import time, datetime, timezone
+from pathlib import Path
 from typing import Literal
 
 from skywave.eibi.model import EVERY_DAY, StationData
 
 MON_NOON = datetime(2026, 11, 16, 12, 0, tzinfo=timezone.utc)
 SUN_LATE = datetime(2026, 11, 15, 23, 59, 30, tzinfo=timezone.utc)
+
+MOCK_CSV_PATH = Path(__file__).parent / "data" / "sked-test.csv"
+MOCK_CSV_LEN = 11
+MOCK_DATA_STATION_NAMES = ["Radio Prague", "BBC", "Voice of America",
+                           "Voice of Korea", "WWV Colorado", "Test Irregular",
+                           "Voice of Nigeria", "Radio Last Sunday", "Inactive Buzzer",
+                           "Partial Season", "BBC"]
 
 def make_station(
         frequency: float = 1000,
@@ -16,3 +24,4 @@ def make_station(
 ) -> StationData:
     return StationData(frequency=frequency, start_time=start, end_time=end,
                        regularity=regularity, station=station, language=language)
+

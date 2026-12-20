@@ -39,7 +39,7 @@ def test_table_model_with_qt_model_tester(
         table_model: BroadcastTableModel,
         qtmodeltester: ModelTester
 ) -> None:
-    qtmodeltester.check(table_model)    # type: ignore[no-untyped-call]
+    qtmodeltester.check(table_model)
     table_model.actualize_table(Broadcast())
 
 def test_horizontal_header_data_in_range(

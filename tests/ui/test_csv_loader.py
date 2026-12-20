@@ -7,15 +7,16 @@ from pytestqt.qtbot import QtBot
 
 from skywave.eibi.model import Broadcast
 from skywave.ui.csv_loader import Loader, Worker
+from tests.helpers import MOCK_CSV_PATH, MOCK_CSV_LEN
 
 MODE = Literal["Path","None","Error"]
-MOCK_CSV_PATH = Path(__file__).parent.parent / "data" / "sked-test.csv"
-MOCK_CSV_LEN = 10
+
 
 class FakeEibiAPIToLoader:
 
     def __init__(self, mode: MODE) -> None:
         self.mode = mode
+
 
     def actualize_csv_files(self) -> Path | None:
         if self.mode == "Path":

@@ -32,3 +32,4 @@ dev = [
 
 [tool.mypy]
 strict = true
+untyped_calls_exclude = "pytestqt"

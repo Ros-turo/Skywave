@@ -50,7 +50,7 @@ def test_proxy_with_qtmodeltester(
         proxy: BroadcastFilterProxyModel,
         qtmodeltester: ModelTester
 ) -> None:
-    qtmodeltester.check(proxy)  # type: ignore[no-untyped-call]
+    qtmodeltester.check(proxy)
 
 
 
