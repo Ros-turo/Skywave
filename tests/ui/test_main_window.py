@@ -12,7 +12,7 @@ from skywave.eibi.model import Broadcast
 from skywave.ui.filter_proxy import BroadcastFilterProxyModel
 from skywave.ui.main_window import MainWindow, utc_now
 from skywave.ui.table_model import BroadcastTableModel, Column
-from tests.helpers import MOCK_DATA_STATION_NAMES, MON_NOON, SUN_LATE
+from tests.helpers import MOCK_DATA_STATION_NAMES, MON_NOON, SUN_LATE, make_station
 
 T = TypeVar("T")
 
@@ -167,3 +167,40 @@ def test_now_toggle_enabled(
 
     now_toggle_turnoff(now_toggle, qtbot)
     assert_stations_names_by_default(proxy)
+
+def test_main_window_react_on_download_csv(
+        main_window: MainWindow,
+        proxy: BroadcastFilterProxyModel,
+        table_model: BroadcastTableModel,
+) -> None:
+    new_broadcast = Broadcast()
+    new_broadcast.append_station(make_station(station="not original BBC"))
+    main_window.on_download_csv(new_broadcast)
+
+    new_proxy_data = model_station_names(proxy)
+    new_model_data = model_station_names(table_model)
+
+    assert new_proxy_data == new_model_data
+    assert new_model_data == ["not original BBC"]
+
+    assert main_window.statusBar().currentMessage() == "Ready"
+
+def test_main_window_filtering_work_after_download_csv(
+        main_window: MainWindow,
+        qtbot: QtBot,
+        search_line: QLineEdit,
+        proxy: BroadcastFilterProxyModel,
+) -> None:
+    qtbot.keyClicks(search_line, "BBC")
+    proxy_data = model_station_names(proxy)
+    assert proxy_data == ["BBC", "BBC"]
+
+    new_broadcast = Broadcast()
+    new_broadcast.append_station(make_station(station="not original BBC"))
+    new_broadcast.append_station(make_station(station="another one station"))
+    main_window.on_download_csv(new_broadcast)
+
+    new_proxy_data = model_station_names(proxy)
+    assert new_proxy_data == ["not original BBC"]
+
+
