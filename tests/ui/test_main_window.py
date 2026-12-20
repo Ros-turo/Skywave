@@ -1,3 +1,5 @@
+from collections.abc import Callable
+from datetime import datetime
 from typing import TypeVar
 
 import pytest
@@ -8,21 +10,27 @@ from PySide6.QtWidgets import QLineEdit, QPushButton, QComboBox
 
 from skywave.eibi.model import Broadcast
 from skywave.ui.filter_proxy import BroadcastFilterProxyModel
-from skywave.ui.main_window import MainWindow
+from skywave.ui.main_window import MainWindow, utc_now
 from skywave.ui.table_model import BroadcastTableModel, Column
-from tests.helpers import MOCK_DATA_STATION_NAMES
+from tests.helpers import MOCK_DATA_STATION_NAMES, MON_NOON, SUN_LATE
 
 T = TypeVar("T")
 
 @pytest.fixture
+def clock() -> Callable[[], datetime]:
+    return utc_now
+
+@pytest.fixture
 def main_window(
         mock_broadcast: Broadcast,
-        qtbot: QtBot
+        qtbot: QtBot,
+        clock: Callable[[], datetime],
 ) -> MainWindow:
     # Main window in test hasn`t On air = true by default
-    main_window = MainWindow(mock_broadcast)
+    main_window = MainWindow(mock_broadcast, clock)
     qtbot.addWidget(main_window)
-    air_now_turnoff(main_window, qtbot)
+    now_toggle = child_not_none_assert(main_window.findChild(QPushButton, "nowToggle"))
+    now_toggle_turnoff(now_toggle, qtbot)
     return main_window
 
 @pytest.fixture
@@ -34,6 +42,10 @@ def language_box(main_window: MainWindow) -> QComboBox:
     return child_not_none_assert(main_window.findChild(QComboBox, "languageBox"))
 
 @pytest.fixture
+def now_toggle(main_window: MainWindow) -> QPushButton:
+    return child_not_none_assert(main_window.findChild(QPushButton, "nowToggle"))
+
+@pytest.fixture
 def table_model(main_window: MainWindow) -> BroadcastTableModel:
     return child_not_none_assert(main_window.findChild(BroadcastTableModel))
 
@@ -41,11 +53,11 @@ def table_model(main_window: MainWindow) -> BroadcastTableModel:
 def proxy(main_window: MainWindow) -> BroadcastFilterProxyModel:
     return child_not_none_assert(main_window.findChild(BroadcastFilterProxyModel))
 
-def air_now_turnoff(main_window: MainWindow, qtbot: QtBot) -> None:
-    air_now = child_not_none_assert(main_window.findChild(QPushButton, "nowToggle"))
-    if air_now.isChecked():
-        qtbot.mouseClick(air_now, Qt.MouseButton.LeftButton)
-    assert not air_now.isChecked()
+
+def now_toggle_turnoff(now_toggle: QPushButton, qtbot: QtBot) -> None:
+    if now_toggle.isChecked():
+        qtbot.mouseClick(now_toggle, Qt.MouseButton.LeftButton)
+    assert not now_toggle.isChecked()
 
 
 def model_station_names(model: QAbstractItemModel) -> list[str]:
@@ -60,14 +72,9 @@ def child_not_none_assert(child: T | None) -> T:
     assert child is not None
     return child
 
-def ordering_station_names(
-        station_names: list[str],
-) -> list[str]:
-    return sorted(station_names)
-
 def assert_stations_names_by_default(model: QAbstractItemModel) -> None:
     station_names = model_station_names(model)
-    ord_station_names = ordering_station_names(station_names)
+    ord_station_names = sorted(station_names)
     ord_mock_station_names = sorted(MOCK_DATA_STATION_NAMES)
     assert ord_mock_station_names == ord_station_names
 
@@ -77,19 +84,15 @@ def assert_current_text_in_combo_box(
 ) -> None:
     assert combo_box.currentText() == text
 
-@pytest.mark.parametrize(
-    "model",
-    [
-        pytest.param(BroadcastFilterProxyModel, id="BroadcastFilterProxyModel"),
-        pytest.param(BroadcastTableModel, id="BroadcastTableModel"),
-    ]
-)
-def test_main_window_connect_model(
+def test_main_window_connect_table_model(
         table_model: BroadcastTableModel,
-        qtbot: QtBot,
-        model: type[BroadcastFilterProxyModel] | type[BroadcastTableModel]
 ) -> None:
     assert_stations_names_by_default(table_model)
+
+def test_main_window_connect_proxy(
+        proxy: BroadcastFilterProxyModel,
+) -> None:
+    assert_stations_names_by_default(proxy)
 
 def test_searching_station_names_connected(
         proxy: BroadcastFilterProxyModel,
@@ -133,5 +136,34 @@ def test_intersection_search_and_language_filtering(
 ) -> None:
     qtbot.keyClicks(search_line, "bbc")
     language_box.setCurrentText("English")
+    assert_current_text_in_combo_box(language_box, "English")
     station_names = model_station_names(proxy)
     assert station_names == ["BBC"]
+
+def fake_clock(fake_time: datetime) -> Callable[[], datetime]:
+    def factory() -> datetime:
+        return fake_time
+    return factory
+
+@pytest.mark.parametrize(
+    "clock, expected_stations",
+    [
+        pytest.param(fake_clock(MON_NOON), ["Voice of Korea"], id="MON_NOON"),
+        pytest.param(fake_clock(SUN_LATE), ['Voice of America', 'Inactive Buzzer'], id="SUN_LATE"),
+    ]
+)
+def test_now_toggle_enabled(
+        proxy: BroadcastFilterProxyModel,
+        now_toggle: QPushButton,
+        qtbot: QtBot,
+        expected_stations: list[str],
+) -> None:
+    now_toggle_turnoff(now_toggle, qtbot)
+
+    qtbot.mouseClick(now_toggle, Qt.MouseButton.LeftButton)
+    assert now_toggle.isChecked()
+    air_now = model_station_names(proxy)
+    assert air_now == expected_stations
+
+    now_toggle_turnoff(now_toggle, qtbot)
+    assert_stations_names_by_default(proxy)

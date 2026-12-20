@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from datetime import datetime, timezone
 from typing import TypeVar
 
@@ -38,11 +39,14 @@ def filling_language_combo_box(combo_box: QComboBox) -> None:
     for language in language_data.values():
         combo_box.addItem(language, userData=language)
 
+def utc_now() -> datetime:
+    return datetime.now(timezone.utc)
 
 class MainWindow(QMainWindow):
-    def __init__(self, broadcast: Broadcast) -> None:
+    def __init__(self, broadcast: Broadcast, clock: Callable[[], datetime] = utc_now) -> None:
         super().__init__()
         self.broadcast = broadcast
+        self._clock = clock
         self._last_minute: datetime | None = None
 
         self.setWindowTitle("Skywave")
@@ -121,7 +125,7 @@ class MainWindow(QMainWindow):
         return filter_bar
 
     def on_now_toggled(self, checked: bool) -> None:
-        self.proxy.set_now(datetime.now(timezone.utc) if checked else None)
+        self.proxy.set_now(self._clock() if checked else None)
 
     def setup_timer(self) -> None:
         self.timer = QTimer(self)
@@ -129,7 +133,7 @@ class MainWindow(QMainWindow):
         self.timer.start(1_000)
 
     def actualize_now(self) -> None:
-        now = datetime.now(timezone.utc)
+        now = self._clock()
         self.clock_utc.setText(f"{now:%H:%M}")
         self.clock_local.setText(f"{now.astimezone():%H:%M}")
 
