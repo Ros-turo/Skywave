@@ -6,9 +6,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-
+  workflow_call:
+  
 env:
-  P_VER: 3.12
+  P_VER: '3.12'
+  QT_QPA_PLATFORM: offscreen
 
 jobs:
 
@@ -18,7 +20,7 @@ jobs:
       - name: Copy code
         uses: actions/checkout@v7
       - name: Instal uv
-        uses: astral-sh/setup-uv@v3
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           python-version: ${{ env.P_VER }}
       - name: Cache
