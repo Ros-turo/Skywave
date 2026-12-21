@@ -2,7 +2,7 @@ import csv
 import json
 import os
 from abc import ABC, abstractmethod
-from collections.abc import Sequence
+from collections.abc import Sequence, Iterable, Generator
 from datetime import time
 from enum import Enum
 from pathlib import Path
@@ -12,7 +12,7 @@ from skywave.eibi.model import EVERY_DAY, Broadcast, StationData
 from skywave.exceptions import NotWeekdayPeriodError
 from skywave.settings import settings
 
-
+SKIPPING_PERSISTENT_COLUMN = ["8", "98"]
 #TODO: column 9 in .csv with value 8 is inactive broadcast
 class Weekday(Enum):
     Mo = 0
@@ -33,13 +33,13 @@ class Weekday(Enum):
 
 class Parser(ABC):
 
-    def __init__(self, fn: Path):
-        self.fn = self._is_file_exists(fn)
+    def __init__(self, path: Path):
+        self.path = self._is_file_exists(path)
 
-    def _is_file_exists(self, fn: Path) -> Path:
-        if os.path.isfile(fn):
-            return fn
-        raise FileNotFoundError(fn)
+    def _is_file_exists(self, path: Path) -> Path:
+        if os.path.isfile(path):
+            return path
+        raise FileNotFoundError(path)
 
     @abstractmethod
     def parse_file(self) -> Broadcast: ...
@@ -67,7 +67,7 @@ class EibiParser(Parser):
 
     def parse_file(self) -> Broadcast:
         broadcast = Broadcast()
-        with open(self.fn, encoding='latin-1') as file:
+        with open(self.path, encoding='latin-1') as file:
             reader = csv.reader(file, delimiter=';')
             reader.__next__()
             for row in reader:
@@ -203,3 +203,123 @@ class LanguageCodesParser:
 def language_json_to_dict(path: Path) -> dict[str, str]:
     with open(path, 'r', encoding='utf-8') as json_file:
         return cast(dict[str,str], json.load(json_file))
+
+def sked_csv_to_lines(path: Path) -> Generator[list[str], None, None]:
+    with open(path, 'r', encoding='latin-1') as file:
+        reader = csv.reader(file, delimiter=";")
+        next(reader)
+        for row in reader:
+            yield row
+
+class NewParser:
+
+    def parse(self, rows: Iterable[Sequence[str]]) -> Broadcast:
+        broadcast = Broadcast()
+        for row in rows:
+            parsed_row = self.parse_row(row)
+            if parsed_row:
+                broadcast.append_station(parsed_row)
+        return broadcast
+
+    def parse_row(self, row: Sequence[str]) -> StationData | None:
+        match row:
+            case r_frequency, r_time_pair, r_regularity, _ , r_station, r_language, _, _, r_persistent, *other:
+                if not is_persistent(r_persistent):
+                    return None
+                frequency = get_frequency(r_frequency)
+                start_time_str, end_time_str = get_time(r_time_pair)
+                regularity = get_regularity(r_regularity)
+                station = get_station(r_station)
+                language = get_language(r_language)
+                return StationData(
+                    frequency=frequency,
+                    start_time=start_time_str,
+                    end_time=end_time_str,
+                    regularity=regularity,
+                    station=station,
+                    language=language,
+                )
+
+            case _:
+                raise Exception
+
+def is_persistent(persistent: str) -> bool:
+    return persistent not in SKIPPING_PERSISTENT_COLUMN
+
+def get_time(time_row: str) -> tuple[time, time]:
+    start_time_str, end_time_str = time_row.split('-')
+
+    start_time = time(int(start_time_str[:2]), int(start_time_str[2:]))
+
+    if end_time_str == "2400":
+        end_time = time(23, 59, 59)
+    else:
+        end_time = time(int(end_time_str[:2]), int(end_time_str[2:]))
+
+    return start_time, end_time
+
+
+def get_station(station_row: str) -> str:
+    return station_row
+
+
+def get_frequency( frequency_row: str) -> float | int:
+    return float(frequency_row)
+
+
+def get_language( lng: str) -> list[str] | None:
+    if not lng:
+        return None
+
+    language_codes = language_json_to_dict(settings.path.LANGUAGE_CODES)
+    language_array = lng.split(",")
+    language_result = []
+    for language_code in language_array:
+        language = language_codes.get(language_code, None)
+        if language:
+            language_result.append(language)
+    return language_result
+
+
+def get_regularity( days_row: str) -> Literal["irregular", "Last7"] | list[int]:
+    # dayday - 4pismena 2dny
+    # Last7 - posledni nedele, today + weekday of 1fs in month(except Sunday, -1) = 28
+
+    if not days_row:
+        return EVERY_DAY
+
+    if days_row == "Last7":
+        return "Last7"
+
+    if len(days_row) == 2:
+        try:
+            weekday = get_weekday_int_from_string_abb(days_row)
+            return [weekday]
+        except NotWeekdayPeriodError:
+            return "irregular"
+
+    if len(days_row) == 4:
+        days = [days_row[:2], days_row[2:]]
+        try:
+            weekdays = [get_weekday_int_from_string_abb(day) for day in days]
+            return sorted(weekdays)
+        except NotWeekdayPeriodError:
+            pass
+
+    if len(days_row) == 5:
+        period = days_row.split("-")
+        if len(period) == 2:
+            try:
+                weekdays = [get_weekday_int_from_string_abb(day) for day in period]
+                return [day for day in range(weekdays[0], weekdays[1] + 1)]
+            except NotWeekdayPeriodError:
+                return "irregular"
+
+    if days_row.isdigit():
+        int_convert = [int(num) for num in days_row]
+        return int_convert
+
+    return "irregular"
+
+def get_weekday_int_from_string_abb(days_row: str) -> int:
+    return Weekday.get_weekday_int(days_row)
