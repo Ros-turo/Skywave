@@ -11,6 +11,12 @@ wheels/
 /.idea
 .env
 
+#pytest-cov
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
 #
 eibi_readme.txt
 
