@@ -6,11 +6,12 @@ from skywave.eibi.model import StationData
 from skywave.eibi.parser import (
     EibiParser,
     Weekday,
+    get_frequency,
     get_regularity,
     get_time,
     sked_csv_to_lines,
 )
-from skywave.exceptions import ParsingError
+from skywave.exceptions import InvalidParsingValueError, ParsingError
 from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH, make_station
 
 
@@ -189,6 +190,54 @@ def test_parser_parse_file(
                 language=["English"]
             )]
 
+
+@pytest.mark.parametrize(
+    "input_value, output_value",
+    [
+        pytest.param("1234", 1234.0, id="int string"),
+        pytest.param("55.5", 55.5, id="float with 1 digit after comma"),
+        pytest.param("23.45", 23.45, id="float with 2 digits after comma"),
+        pytest.param("10", 10, id="smallest frequency"),
+        pytest.param("30_000", 30_000, id="largest frequecny"),
+    ]
+)
+def test_get_frequency_valid_value(
+        input_value: str,
+        output_value: float
+) -> None:
+    asserting_value = get_frequency(input_value)
+    assert asserting_value == output_value
+
+
+#TODO: invalid frequency: lt 10[>0 , 0, <0], gt 30_000, non int value, empty string,
+@pytest.mark.parametrize(
+    "invalid_value",
+    [
+        pytest.param("9.99", id="less than 10"),
+        pytest.param("0", id="zero"),
+        pytest.param("-100", id="negative"),
+        pytest.param("30_001", id="more than 30_000"),
+    ]
+)
+def test_get_frequency_invalid_range(
+    invalid_value: str,
+) -> None:
+    with pytest.raises(InvalidParsingValueError, match="Frequency should be in range 10-30000"):
+        get_frequency(invalid_value)
+
+
+@pytest.mark.parametrize(
+    "invalid_value",
+    [
+        pytest.param("abc", id="literals"),
+        pytest.param("", id="empty string"),
+    ]
+)
+def test_get_frequency_not_digit_string(
+        invalid_value: str,
+) -> None:
+    with pytest.raises(InvalidParsingValueError, match=f"Frequency should be a real number; Value: {invalid_value}"):
+        get_frequency(invalid_value)
 
 def test_get_weekday_int() -> None:
     string_days = ["Mo","Tu","We","Th","Fr","Sa","Su"]

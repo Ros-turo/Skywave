@@ -7,11 +7,14 @@ from pathlib import Path
 from typing import Literal, TextIO, cast
 
 from skywave.eibi.model import EVERY_DAY, Broadcast, StationData
-from skywave.exceptions import NotWeekdayPeriodError, ParsingError
+from skywave.exceptions import (
+    InvalidParsingValueError,
+    NotWeekdayPeriodError,
+    ParsingError,
+)
 from skywave.settings import settings
 
 SKIPPING_PERSISTENT_COLUMN = ["8", "98"]
-#TODO: column 9 in .csv with value 8 is inactive broadcast
 class Weekday(Enum):
     Mo = 0
     Tu = 1
@@ -127,12 +130,20 @@ def get_time(time_row: str) -> tuple[time, time]:
     return start_time, end_time
 
 
+def get_frequency( frequency_row: str) -> float | int:
+    try:
+        frequency = float(frequency_row)
+    except ValueError:
+        raise InvalidParsingValueError(frequency_row, "Frequency should be a real number")
+        
+    if not (10 <= frequency <= 30_000) :
+        raise InvalidParsingValueError(frequency_row, "Frequency should be in range 10-30000 kHz")
+
+    return frequency
+
+
 def get_station(station_row: str) -> str:
     return station_row
-
-
-def get_frequency( frequency_row: str) -> float | int:
-    return float(frequency_row)
 
 
 def get_language( lng: str) -> list[str] | None:

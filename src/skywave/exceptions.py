@@ -8,3 +8,9 @@ class NotWeekdayPeriodError(Exception):
 
 class ParsingError(Exception):
     pass
+
+
+class InvalidParsingValueError(ParsingError):
+
+    def __init__(self, value: str, msg: str) -> None:
+        super().__init__(f"During parsing occurred error: {msg}; Value: {value}")
