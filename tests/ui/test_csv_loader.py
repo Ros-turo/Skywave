@@ -7,7 +7,7 @@ from pytestqt.qtbot import QtBot
 
 from skywave.eibi.model import Broadcast
 from skywave.ui.csv_loader import Loader, Worker
-from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH
+from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH, MOCK_CSV_VALID_ROW
 
 MODE = Literal["Path","None","Error"]
 
@@ -58,7 +58,7 @@ def test_loader_emit_broadcast(
     with qtbot.wait_signal(loader.broadcast_downloaded, timeout=5000) as blocker:
         worker.start()
     emitted_broadcast: Broadcast = blocker.args[0]
-    assert len(emitted_broadcast) == MOCK_CSV_LEN
+    assert len(emitted_broadcast) == MOCK_CSV_VALID_ROW
 
 def test_loader_not_emit_broadcast(
         loader_getter: Callable[[MODE], Loader],

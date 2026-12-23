@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QApplication
 
 from skywave.eibi.http_layer import EibiAPI
 from skywave.eibi.model import Broadcast
-from skywave.eibi.parser import EibiParser
+from skywave.eibi.parser import EibiParser, sked_csv_to_lines
 from skywave.path_worker import (
     get_local_csv_files,
     remove_old_csv_files_and_return_newest_one,
@@ -38,8 +38,9 @@ def get_broadcast() -> Broadcast:
     if settings.path.ACTUAL_CSV is None:
         broadcast = Broadcast()
     else:
-        parser = EibiParser(settings.path.ACTUAL_CSV)
-        broadcast = parser.parse_file()
+        parser = EibiParser()
+        lines = sked_csv_to_lines(settings.path.ACTUAL_CSV)
+        broadcast = parser.parse(lines)
     return broadcast
 
 def setup_gui(broadcast: Broadcast) -> None:

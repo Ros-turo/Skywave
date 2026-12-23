@@ -6,18 +6,16 @@ from pathlib import Path
 
 import pytest
 
+from skywave.exceptions import ParsingError
 from skywave.eibi.model import StationData
-from skywave.eibi.parser import EibiParser, NewParser, sked_csv_to_lines, Weekday
+from skywave.eibi.parser import EibiParser, sked_csv_to_lines, Weekday, get_time, get_regularity 
 from tests.helpers import MOCK_CSV_PATH, MOCK_CSV_LEN, make_station
 
 
 @pytest.fixture
 def parser() -> EibiParser:
-    return EibiParser(MOCK_CSV_PATH)
+    return EibiParser()
 
-def test_parser_init(parser: EibiParser) -> None:
-    assert isinstance(parser, EibiParser)
-    assert parser.path == MOCK_CSV_PATH
 
 @pytest.mark.parametrize(
     argnames=["mock_time", "excepted_tuple"],
@@ -27,33 +25,41 @@ def test_parser_init(parser: EibiParser) -> None:
         ("0000-2400", (time(0,0), time(23,59, 59)))
     ])
 def test_eibi_parser_get_time(
-        parser: EibiParser,
         mock_time:str,
         excepted_tuple: tuple[time, time],
 ) -> None:
-    returned_tuple = parser.get_time(mock_time)
+    returned_tuple = get_time(mock_time)
 
     assert returned_tuple == excepted_tuple
 
 
 @pytest.mark.parametrize(
-    argnames=["mock_days", "expected_value"],
-    argvalues=[(None, [0,1,2,3,4,5,6]),
-               ("Mo-Fr", [0,1,2,3,4]),
-               ('Th', [3]),
-               ("Wa", "irregular"),
-               ("SaSu", [5,6]),
-               ("irr", "irregular"),
-               ("harm", "irregular"),
-               ("Last7", "Last7"),
-               ("MF-15", "irregular")]
+    "mock_days, expected_value",
+    [
+        pytest.param("", [0,1,2,3,4,5,6], id="Not value"),
+        pytest.param("Mo-Fr", [0,1,2,3,4], id="day-day interval"),
+        pytest.param("Fr-Mo", [4,5,6,0], id="day-day bridging interval"),
+        pytest.param('Th', [3], id="one day"),
+        pytest.param("Wa", "irregular", id="invalid string"),
+        pytest.param("SaSu", [5,6], id="dayday sequence"),
+        pytest.param("irr", "irregular", id="irregular"),
+        pytest.param("harm", "irregular", id="harm"),
+        pytest.param("Last7", "Last7", id="Last 7"),
+        pytest.param("MF-15", "irregular", id="MF-15"),
+        pytest.param("12", [0,1], id="int of 2"),
+        pytest.param("7", [6], id="integer Sunday"),
+        pytest.param("234", [1,2,3], id="int of 3"),
+        pytest.param("3456", [2,3,4,5], id="int of 4"),
+        pytest.param("12345", [0,1,2,3,4], id="int of 5"),
+        pytest.param("123456", [0,1,2,3,4,5], id="int of 6"),
+        pytest.param("1234567", [0,1,2,3,4,5,6], id="int of 7"),
+    ]
 )
 def test_eibi_parser_get_regularity(
-        parser: EibiParser,
         mock_days:str,
         expected_value: list[int] | str,
 ) -> None:
-    regularity = parser.get_regularity(mock_days)
+    regularity = get_regularity(mock_days)
 
     assert regularity == expected_value
 
@@ -68,9 +74,7 @@ def test_sked_csv_to_lines() -> None:
     assert len(csv_record) == MOCK_CSV_LEN
     assert csv_record[0] == ['6055','0600-0700','','CZE','Radio Prague','CZ','Eu','Lit','1','','']
 
-@pytest.fixture
-def new_parser() -> NewParser:
-    return NewParser()
+
 
 def sked_return_row(row_number: int) -> list[str]:
     current_line = 1
@@ -80,6 +84,7 @@ def sked_return_row(row_number: int) -> list[str]:
         row = next(rows_gen)
         current_line += 1
     return row
+
 
 @pytest.mark.parametrize(
     "row, expected_station",
@@ -124,7 +129,7 @@ def sked_return_row(row_number: int) -> list[str]:
             sked_return_row(7),
             make_station(
                 frequency=15120, station="Voice of Nigeria", start=time(18,00), end=time(19,00),
-                language=["English"], regularity=[1,2,4,5]
+                language=["English"], regularity=[0,1,3,4,]
             ),
             id="list of weekday"
         ),
@@ -144,19 +149,35 @@ def sked_return_row(row_number: int) -> list[str]:
     ]
 )
 def test_parser_parse_row(
-        new_parser: NewParser,
+        parser: EibiParser,
         row: list[str],
         expected_station: StationData | None,
 ) -> None:
-    station_data = new_parser.parse_row(row)
+    station_data = parser.parse_row(row)
     assert station_data == expected_station
 
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        pytest.param("", id="empty string"),
+        pytest.param([], id="empty list"),
+    ]
+)
+def test_parser_parse_row_invalid_row(
+        parser: EibiParser,
+        row: list[str],
+) -> None: 
+    with pytest.raises(ParsingError, match="Invalid row"):
+        parser.parse_row(row)
+
+
 def test_parser_parse_file(
-        new_parser: NewParser,
+        parser: EibiParser,
 ) -> None:
     mock_list_of_rows = [['6055', '0600-0700', '', 'CZE', 'Radio Prague', 'CZ', 'Eu', 'Lit', '1', '', ''],
                          ['9410', '0500-0700', '', 'G', 'BBC', 'E', 'Eu', 'Wof', '1', '', ''],]
-    broadcast = new_parser.parse(mock_list_of_rows)
+    broadcast = parser.parse(mock_list_of_rows)
     assert broadcast.broadcast_list == [
         make_station(
                 frequency=6055, station="Radio Prague", start=time(6,00),
@@ -165,3 +186,11 @@ def test_parser_parse_file(
                 frequency=9410, station="BBC", start=time(5,00), end=time(7,00),
                 language=["English"]
             )]
+
+
+def test_get_weekday_int() -> None:
+    string_days = ["Mo","Tu","We","Th","Fr","Sa","Su"]
+    expected_value = [0,1,2,3,4,5,6]
+    asserting_value = [Weekday.get_weekday_int(day) for day in string_days]
+
+    assert asserting_value == expected_value
