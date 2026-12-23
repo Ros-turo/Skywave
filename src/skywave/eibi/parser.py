@@ -83,14 +83,18 @@ class EibiParser:
     def parse(self, rows: Iterable[Sequence[str]]) -> Broadcast:
         broadcast = Broadcast()
         for row in rows:
-            parsed_row = self.parse_row(row)
+            try:
+                parsed_row = self.parse_row(row)
+            except ParsingError:
+                #TODO: logging
+                continue
             if parsed_row:
                 broadcast.append_station(parsed_row)
         return broadcast
 
     def parse_row(self, row: Sequence[str]) -> StationData | None:
         match row:
-            case r_frequency, r_time_pair, r_regularity, _ , r_station, r_language, _, _, r_persistent, *other:
+            case r_frequency, r_time_pair, r_regularity, _ , r_station, r_language, _, _, r_persistent, *_:
                 if not is_persistent(r_persistent):
                     return None
                 frequency = get_frequency(r_frequency)

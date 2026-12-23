@@ -8,7 +8,7 @@ MON_NOON = datetime(2026, 11, 16, 12, 0, tzinfo=UTC)
 SUN_LATE = datetime(2026, 11, 15, 23, 59, 30, tzinfo=UTC)
 
 MOCK_CSV_PATH = Path(__file__).parent / "data" / "sked-test.csv"
-MOCK_CSV_LEN = 11
+MOCK_CSV_LEN = 13
 MOCK_CSV_VALID_ROW = 10
 MOCK_DATA_STATION_NAMES = ["Radio Prague", "BBC", "Voice of America",
                            "Voice of Korea", "WWV Colorado", "Test Irregular",

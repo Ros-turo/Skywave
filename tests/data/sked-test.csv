@@ -10,3 +10,5 @@ kHz:75;Time(UTC):93;Days:59;ITU:49;Station:201;Lng:49;Target:62;Remarks:135;P:35
 4625;1230-2400;;RUS;Inactive Buzzer;-CW;Eu;Ksn;8;;
 9650;0300-0400;Sa;AUT;Partial Season;D;Eu;Mos;6;0111;2811
 102.1;0300-0430;123;;BBC;D;;;;;
+
+invalid string
