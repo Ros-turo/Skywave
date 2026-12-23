@@ -7,7 +7,7 @@ from pytestqt.qtbot import QtBot
 
 from skywave.eibi.model import Broadcast
 from skywave.ui.csv_loader import Loader, Worker
-from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH, MOCK_CSV_VALID_ROW
+from tests.helpers import MOCK_CSV_PATH, MOCK_CSV_VALID_ROW
 
 MODE = Literal["Path","None","Error"]
 

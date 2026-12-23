@@ -1,15 +1,17 @@
-import csv
-import os
-from collections.abc import Generator
 from datetime import time
-from pathlib import Path
 
 import pytest
 
-from skywave.exceptions import ParsingError
 from skywave.eibi.model import StationData
-from skywave.eibi.parser import EibiParser, sked_csv_to_lines, Weekday, get_time, get_regularity 
-from tests.helpers import MOCK_CSV_PATH, MOCK_CSV_LEN, make_station
+from skywave.eibi.parser import (
+    EibiParser,
+    Weekday,
+    get_regularity,
+    get_time,
+    sked_csv_to_lines,
+)
+from skywave.exceptions import ParsingError
+from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH, make_station
 
 
 @pytest.fixture

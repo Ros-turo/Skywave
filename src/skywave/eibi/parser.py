@@ -1,8 +1,6 @@
 import csv
 import json
-import os
-from abc import ABC, abstractmethod
-from collections.abc import Sequence, Iterable, Generator
+from collections.abc import Generator, Iterable, Sequence
 from datetime import time
 from enum import Enum
 from pathlib import Path
@@ -75,8 +73,7 @@ def sked_csv_to_lines(path: Path) -> Generator[list[str], None, None]:
     with open(path, 'r', encoding='latin-1') as file:
         reader = csv.reader(file, delimiter=";")
         next(reader)
-        for row in reader:
-            yield row
+        yield from reader
 
 class EibiParser:
 
