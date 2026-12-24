@@ -4,6 +4,7 @@ from collections.abc import Generator, Iterable, Sequence
 from datetime import time
 from enum import Enum
 from pathlib import Path
+import re
 from typing import Literal, TextIO, cast
 
 from skywave.eibi.model import EVERY_DAY, Broadcast, StationData
@@ -118,14 +119,19 @@ def is_persistent(persistent: str) -> bool:
     return persistent not in SKIPPING_PERSISTENT_COLUMN
 
 def get_time(time_row: str) -> tuple[time, time]:
-    start_time_str, end_time_str = time_row.split('-')
+    time_regex = r"(?:[01]\d|2[0-3])[0-5]\d|2400"
+    time_row_regex = f"(?:{time_regex})-(?:{time_regex})"
 
-    start_time = time(int(start_time_str[:2]), int(start_time_str[2:]))
 
-    if end_time_str == "2400":
-        end_time = time(23, 59, 59)
-    else:
-        end_time = time(int(end_time_str[:2]), int(end_time_str[2:]))
+    if not re.fullmatch(time_row_regex, time_row):
+        raise InvalidParsingValueError(time_row, "Time should be a two 4-digit numbers, separated by '-'")
+
+
+    start_time_str, end_time_str = time_row.split("-")
+    
+    start_time = time(int(start_time_str[:2]), int(start_time_str[2:])) if start_time_str != "2400" else time(0,0)
+
+    end_time = time(int(end_time_str[:2]), int(end_time_str[2:])) if end_time_str != "2400" else time(23,59,59)
 
     return start_time, end_time
 

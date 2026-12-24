@@ -20,20 +20,6 @@ def parser() -> EibiParser:
     return EibiParser()
 
 
-@pytest.mark.parametrize(
-    argnames=["mock_time", "excepted_tuple"],
-    argvalues=[
-        ("1200-1300", (time(12,00), time(13, 00))),
-        ("0730-1000", (time(7, 30), time(10, 00))),
-        ("0000-2400", (time(0,0), time(23,59, 59)))
-    ])
-def test_eibi_parser_get_time(
-        mock_time:str,
-        excepted_tuple: tuple[time, time],
-) -> None:
-    returned_tuple = get_time(mock_time)
-
-    assert returned_tuple == excepted_tuple
 
 
 @pytest.mark.parametrize(
@@ -209,7 +195,6 @@ def test_get_frequency_valid_value(
     assert asserting_value == output_value
 
 
-#TODO: invalid frequency: lt 10[>0 , 0, <0], gt 30_000, non int value, empty string,
 @pytest.mark.parametrize(
     "invalid_value",
     [
@@ -238,6 +223,46 @@ def test_get_frequency_not_digit_string(
 ) -> None:
     with pytest.raises(InvalidParsingValueError, match=f"Frequency should be a real number; Value: {invalid_value}"):
         get_frequency(invalid_value)
+
+
+@pytest.mark.parametrize(
+    "mock_time, expected_tuple",
+    [
+        pytest.param("1200-1300", (time(12,00), time(13, 00)), id="default"),
+        pytest.param("0735-1000", (time(7, 35), time(10, 00)), id="with minutes"),
+        pytest.param("0000-1200", (time(0,0), time(12,00)), id="start in 0000"),
+        pytest.param("1200-0000", (time(12,00), time(00,00)), id="end in 0000"),
+        pytest.param("1200-2400", (time(12,00), time(23,59,59)), id="end in 2400"),
+        pytest.param("2400-1200", (time(0,0), time(12,00)), id="start in 2400"),
+        pytest.param("1200-0900", (time(12,00), time(9,00)), id="day bridging"),
+        pytest.param("1400-1400", (time(14,00), time(14,00)), id="start=end"),
+
+    ]
+)
+def test_get_time_valid_value(
+        mock_time:str,
+        expected_tuple: tuple[time, time],
+) -> None:
+    returned_tuple = get_time(mock_time)
+
+    assert returned_tuple == expected_tuple
+
+
+@pytest.mark.parametrize(
+   "invalid_value",
+    [
+        pytest.param("", id="empty string"),
+        pytest.param("1260-1200", id="minutes >59"),
+        pytest.param("1200-2401",id="24 dont take minutes"),
+        pytest.param("1200-2500", id="hours > 24"),
+        pytest.param("1200 2300", id="hasnt separetor '-'"),
+        pytest.param("abcd-abac", id="non digit value"),
+    ]
+)
+def test_get_time_ivalid_value(invalid_value: str) -> None:
+    with pytest.raises(InvalidParsingValueError):
+        get_time(invalid_value)
+
 
 def test_get_weekday_int() -> None:
     string_days = ["Mo","Tu","We","Th","Fr","Sa","Su"]
