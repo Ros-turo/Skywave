@@ -175,6 +175,9 @@ def get_regularity( days_row: str) -> Literal["irregular", "Last7"] | list[int]:
 
     if days_row.isdigit():
         int_convert = [int(num) - 1 for num in days_row]
+        for num in int_convert:
+            if num not in EVERY_DAY:
+                raise NotWeekdayPeriodError(days_row)
         return int_convert
 
     if days_row == "Last7":

@@ -1,5 +1,5 @@
-from datetime import time
 import re
+from datetime import time
 
 import pytest
 
@@ -12,15 +12,17 @@ from skywave.eibi.parser import (
     get_time,
     sked_csv_to_lines,
 )
-from skywave.exceptions import InvalidParsingValueError, NotWeekdayPeriodError, ParsingError
+from skywave.exceptions import (
+    InvalidParsingValueError,
+    NotWeekdayPeriodError,
+    ParsingError,
+)
 from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH, make_station
 
 
 @pytest.fixture
 def parser() -> EibiParser:
     return EibiParser()
-
-
 
 
 @pytest.mark.parametrize(
@@ -30,7 +32,6 @@ def parser() -> EibiParser:
         pytest.param("Mo-Fr", [0,1,2,3,4], id="day-day interval"),
         pytest.param("Fr-Mo", [4,5,6,0], id="day-day bridging interval"),
         pytest.param('Th', [3], id="one day"),
-        pytest.param("Wa", "irregular", id="invalid string"),
         pytest.param("SaSu", [5,6], id="dayday sequence"),
         pytest.param("irr", "irregular", id="irregular"),
         pytest.param("harm", "irregular", id="harm"),
@@ -43,9 +44,10 @@ def parser() -> EibiParser:
         pytest.param("12345", [0,1,2,3,4], id="int of 5"),
         pytest.param("123456", [0,1,2,3,4,5], id="int of 6"),
         pytest.param("1234567", [0,1,2,3,4,5,6], id="int of 7"),
+        pytest.param("Wa", "irregular", id="invalid string"),
     ]
 )
-def test_eibi_parser_get_regularity(
+def test_get_regularity(
         mock_days:str,
         expected_value: list[int] | str,
 ) -> None:
@@ -53,7 +55,18 @@ def test_eibi_parser_get_regularity(
 
     assert regularity == expected_value
 
+@pytest.mark.parametrize(
+    "invalid_digit",
+    [
+        pytest.param("8", id="over 7"),
+        pytest.param("128", id="start with valid value"),
+    ],
+)
+def test_get_regularity_invalid_digit(invalid_digit: str) -> None:
+    with pytest.raises(NotWeekdayPeriodError, match=re.escape(f'Weekday("{invalid_digit}")')):
+        get_regularity(invalid_digit)
 
+    
 ## TODO:tests na get_language
 
 ## TODO:tests na LanguageParser
@@ -263,7 +276,7 @@ def test_get_time_valid_value(
 def test_get_time_ivalid_value(invalid_value: str) -> None:
     with pytest.raises(InvalidParsingValueError):
         get_time(invalid_value)
-
+        
 
 def test_get_weekday_int_valid_values() -> None:
     string_days = ["Mo","Tu","We","Th","Fr","Sa","Su"]
