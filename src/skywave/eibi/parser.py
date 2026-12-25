@@ -1,10 +1,10 @@
 import csv
 import json
+import re
 from collections.abc import Generator, Iterable, Sequence
 from datetime import time
 from enum import Enum
 from pathlib import Path
-import re
 from typing import Literal, TextIO, cast
 
 from skywave.eibi.model import EVERY_DAY, Broadcast, StationData
@@ -28,8 +28,8 @@ class Weekday(Enum):
     @staticmethod
     def get_weekday_int(day_of_week: str) -> int:
         try:
-            return cast(int, getattr(Weekday, day_of_week).value)
-        except AttributeError:
+            return Weekday[day_of_week].value
+        except KeyError:
             raise NotWeekdayPeriodError(day_of_week)
 
 

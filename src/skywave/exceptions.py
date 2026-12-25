@@ -4,7 +4,8 @@ class InvalidURL(Exception):
         super().__init__(f"Invalid URL: {url}")
 
 class NotWeekdayPeriodError(Exception):
-    pass
+    def __init__(self, day: str) -> None:
+        super().__init__(f'Weekday("{day}") don`t exist')
 
 class ParsingError(Exception):
     pass

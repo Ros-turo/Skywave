@@ -1,4 +1,5 @@
 from datetime import time
+import re
 
 import pytest
 
@@ -11,7 +12,7 @@ from skywave.eibi.parser import (
     get_time,
     sked_csv_to_lines,
 )
-from skywave.exceptions import InvalidParsingValueError, ParsingError
+from skywave.exceptions import InvalidParsingValueError, NotWeekdayPeriodError, ParsingError
 from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH, make_station
 
 
@@ -264,9 +265,15 @@ def test_get_time_ivalid_value(invalid_value: str) -> None:
         get_time(invalid_value)
 
 
-def test_get_weekday_int() -> None:
+def test_get_weekday_int_valid_values() -> None:
     string_days = ["Mo","Tu","We","Th","Fr","Sa","Su"]
     expected_value = [0,1,2,3,4,5,6]
     asserting_value = [Weekday.get_weekday_int(day) for day in string_days]
 
     assert asserting_value == expected_value
+
+
+def test_get_weekday_int_invalid_value_raise_error() -> None:
+    day = "Ma"
+    with pytest.raises(NotWeekdayPeriodError, match=re.escape(f'Weekday("{day}")')):
+        Weekday.get_weekday_int(day)
