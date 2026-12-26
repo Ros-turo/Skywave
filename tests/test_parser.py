@@ -60,13 +60,26 @@ def test_get_regularity(
     [
         pytest.param("8", id="over 7"),
         pytest.param("128", id="start with valid value"),
+        pytest.param("0", id="zero"),
     ],
 )
 def test_get_regularity_invalid_digit(invalid_digit: str) -> None:
     with pytest.raises(NotWeekdayPeriodError, match=re.escape(f'Weekday("{invalid_digit}")')):
         get_regularity(invalid_digit)
 
-    
+@pytest.mark.parametrize(
+    "invalid_number",
+    [
+        pytest.param("-1", id="negative number"),
+    ]
+)
+def test_get_regularity_negative_number(
+    invalid_number: str
+) -> None:
+    asserting_value = get_regularity(invalid_number)
+    assert asserting_value == "irregular"
+
+
 ## TODO:tests na get_language
 
 ## TODO:tests na LanguageParser
