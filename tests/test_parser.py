@@ -9,6 +9,7 @@ from skywave.eibi.parser import (
     Weekday,
     get_frequency,
     get_regularity,
+    get_station,
     get_time,
     sked_csv_to_lines,
 )
@@ -250,6 +251,11 @@ def test_get_frequency_not_digit_string(
 ) -> None:
     with pytest.raises(InvalidParsingValueError, match=f"Frequency should be a real number; Value: {invalid_value}"):
         get_frequency(invalid_value)
+
+
+def test_get_station_empty_raw() -> None:
+    asserting_value = get_station("")
+    assert asserting_value == ""
 
 
 @pytest.mark.parametrize(
