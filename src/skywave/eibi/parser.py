@@ -5,7 +5,7 @@ from collections.abc import Generator, Iterable, Sequence
 from datetime import time
 from enum import Enum
 from pathlib import Path
-from typing import Literal, TextIO, cast
+from typing import Literal, Self, TextIO, cast
 
 from skywave.eibi.model import EVERY_DAY, Broadcast, StationData
 from skywave.exceptions import (
@@ -43,7 +43,7 @@ class LanguageCodesParser:
 
     def raw_language_code_data(self, lines: list[str] | TextIO) -> list[str]:
         append_zone = False
-        raw_language_data = []
+        raw_language_data:list[str] = []
         for line in lines:
             if "-CW   Morse Station" in line:
                 append_zone = True
@@ -72,6 +72,9 @@ class LanguageCodesParser:
 def language_json_to_dict(path: Path) -> dict[str, str]:
     with open(path, 'r', encoding='utf-8') as json_file:
         return cast(dict[str,str], json.load(json_file))
+
+
+LANGUAGE_CODES = language_json_to_dict(settings.path.LANGUAGE_CODES)
 
 def sked_csv_to_lines(path: Path) -> Generator[list[str], None, None]:
     with open(path, 'r', encoding='latin-1') as file:
@@ -156,11 +159,10 @@ def get_language( lng: str) -> list[str] | None:
     if not lng:
         return None
 
-    language_codes = language_json_to_dict(settings.path.LANGUAGE_CODES)
     language_array = lng.split(",")
     language_result: list[str] = []
     for language_code in language_array:
-        language = language_codes.get(language_code.strip(), None)
+        language = LANGUAGE_CODES.get(language_code.strip())
         if language and language not in language_result:
             language_result.append(language)
     return language_result or None

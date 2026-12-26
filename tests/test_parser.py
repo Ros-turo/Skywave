@@ -2,9 +2,12 @@ import re
 from datetime import time
 
 import pytest
+from pytest_mock import MockerFixture
 
+import skywave.eibi.parser as module_parser
 from skywave.eibi.model import StationData
 from skywave.eibi.parser import (
+    LANGUAGE_CODES,
     EibiParser,
     Weekday,
     get_frequency,
@@ -20,6 +23,12 @@ from skywave.exceptions import (
     ParsingError,
 )
 from tests.helpers import MOCK_CSV_LEN, MOCK_CSV_PATH, make_station
+
+
+def test_language_codes_return_values() -> None:
+    
+    assert LANGUAGE_CODES["E"] == "English"
+    assert LANGUAGE_CODES["F"] == "French"
 
 
 @pytest.fixture
@@ -285,6 +294,16 @@ def test_get_language(
     assert asserting_value == expected_result
 
 
+def test_get_language_not_called_json_convertor(
+    mocker: MockerFixture,
+) -> None:
+    spy = mocker.spy(module_parser, "language_json_to_dict")
+
+    assert get_language("E") == ["English"]
+    assert get_language("F") == ["French"]
+
+    spy.assert_not_called()
+    
 @pytest.mark.parametrize(
     "mock_time, expected_tuple",
     [
