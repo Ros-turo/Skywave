@@ -8,6 +8,7 @@ from skywave.eibi.parser import (
     EibiParser,
     Weekday,
     get_frequency,
+    get_language,
     get_regularity,
     get_station,
     get_time,
@@ -81,7 +82,6 @@ def test_get_regularity_negative_number(
     assert asserting_value == "irregular"
 
 
-## TODO:tests na get_language
 
 ## TODO:tests na LanguageParser
 
@@ -256,6 +256,33 @@ def test_get_frequency_not_digit_string(
 def test_get_station_empty_raw() -> None:
     asserting_value = get_station("")
     assert asserting_value == ""
+
+@pytest.mark.parametrize(
+    "raw_lng, expected_result",
+    [
+        pytest.param("", None, id='empty string'),
+        pytest.param("   ", None, id="few space"),
+        pytest.param("invalid", None, id="one invalid value"),
+        pytest.param("invalid,F", ["French"], id="invalid,valid"),
+        pytest.param("E",["English"], id="English"),
+        pytest.param(" E  ", ["English"], id="stripping space"),
+        pytest.param("e", None, id="not equal small and large"),
+        pytest.param("C-D, E", ["Chin-Daai", "English"], id="language with dash"),
+        pytest.param("D,F", ["German", "French"], id="2 valid values"),
+        pytest.param(" F , D ", ["French", "German"], id="2 values with spaces"),
+        pytest.param("E,,D", ["English", "German"], id="not value between commas"),
+        pytest.param("-CW", ["Morse Station"], id="value with dash"),
+        pytest.param("-CW,-MX", ["Morse Station", "Music"], id="2 value with dash"),
+        pytest.param("-CW, E", ["Morse Station", "English"], id="Combination dash value and language"),
+        pytest.param("E,E", ["English"], id="duplicated value"),
+    ]
+)
+def test_get_language(
+    raw_lng: str,
+    expected_result: list[str] | None,
+) -> None:
+    asserting_value = get_language(raw_lng)
+    assert asserting_value == expected_result
 
 
 @pytest.mark.parametrize(

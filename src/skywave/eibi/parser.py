@@ -158,12 +158,12 @@ def get_language( lng: str) -> list[str] | None:
 
     language_codes = language_json_to_dict(settings.path.LANGUAGE_CODES)
     language_array = lng.split(",")
-    language_result = []
+    language_result: list[str] = []
     for language_code in language_array:
-        language = language_codes.get(language_code, None)
-        if language:
+        language = language_codes.get(language_code.strip(), None)
+        if language and language not in language_result:
             language_result.append(language)
-    return language_result
+    return language_result or None
 
 
 def get_regularity( days_row: str) -> Literal["irregular", "Last7"] | list[int]:
