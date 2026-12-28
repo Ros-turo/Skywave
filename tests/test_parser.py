@@ -91,10 +91,6 @@ def test_get_regularity_negative_number(
     assert asserting_value == "irregular"
 
 
-
-## TODO:tests na LanguageParser
-
-
 def test_sked_csv_to_lines() -> None:
     csv_record = [station for station in sked_csv_to_lines(MOCK_CSV_PATH)]
     assert len(csv_record) == MOCK_CSV_LEN
@@ -198,20 +194,55 @@ def test_parser_parse_row_invalid_row(
         parser.parse_row(row)
 
 
-def test_parser_parse_file(
-        parser: EibiParser,
+def make_csv(
+    frequency: str = "6055",
+    time_row: str = "0600-0700",
+    regularity: str = "1",
+    itu: str = "CZE",
+    station: str = "Radio Prague",
+    language: str = "CZ",
+    target_area: str = "Eu",
+    transmitter: str = "Lit",
+    persistent: str = "1",
+    start_date: str = "",
+    end_date: str = "",
+) -> list[str]:
+    return [frequency, time_row, regularity, itu, station, language, target_area, transmitter, persistent, start_date, end_date]
+
+
+def test_make_csv_by_default_valid(
+    parser: EibiParser
 ) -> None:
-    mock_list_of_rows = [['6055', '0600-0700', '', 'CZE', 'Radio Prague', 'CZ', 'Eu', 'Lit', '1', '', ''],
-                         ['9410', '0500-0700', '', 'G', 'BBC', 'E', 'Eu', 'Wof', '1', '', ''],]
+    assert parser.parse_row(make_csv()) == make_station(frequency=6055, start=time(6,00), end=time(7,00), regularity=[0], station="Radio Prague",language=["Czech"])
+
+@pytest.mark.parametrize(
+    "invalid_row",
+    [
+        pytest.param([], id="empty row"),
+        pytest.param(make_csv(frequency="abc"), id='InvalidParsingValueError, freq'),
+        pytest.param(make_csv(time_row="abc"), id="InvalidParsingValueError, time"),
+        pytest.param(make_csv(regularity="8"), id="NotWeekdayPeriodError, regul"),
+    ]
+)
+def test_parser_parse_file_skip_invalid_row(
+    parser: EibiParser,
+    invalid_row: list[str],
+) -> None:
+    mock_list_of_rows = [
+        ['6055', '0600-0700', '', 'CZE', 'Radio Prague', 'CZ', 'Eu', 'Lit', '1', '', ''],
+        invalid_row,
+        ['9410', '0500-0700', '', 'G', 'BBC', 'E', 'Eu', 'Wof', '1', '', ''],
+    ]
     broadcast = parser.parse(mock_list_of_rows)
+    
     assert broadcast.broadcast_list == [
         make_station(
                 frequency=6055, station="Radio Prague", start=time(6,00),
                 end=time(7,00), language=["Czech"]),
         make_station(
                 frequency=9410, station="BBC", start=time(5,00), end=time(7,00),
-                language=["English"]
-            )]
+                language=["English"]),
+    ]
 
 
 @pytest.mark.parametrize(
