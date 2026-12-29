@@ -4,7 +4,7 @@ import pytest
 from PySide6.QtWidgets import QApplication
 
 from skywave.eibi.model import Broadcast
-from skywave.eibi.parser import EibiParser
+from skywave.eibi.parser import EibiParser, sked_csv_to_lines
 from skywave.ui.table_model import BroadcastTableModel
 from tests.helpers import MOCK_CSV_PATH
 
@@ -17,6 +17,7 @@ def table_model_maker(qapp: QApplication) -> Callable[[Broadcast], BroadcastTabl
 
 @pytest.fixture
 def mock_broadcast() -> Broadcast:
-    parser = EibiParser(MOCK_CSV_PATH)
-    broadcast = parser.parse_file()
+    parser = EibiParser()
+    lines = sked_csv_to_lines(MOCK_CSV_PATH)
+    broadcast = parser.parse(lines)
     return broadcast

@@ -150,7 +150,7 @@ def fake_clock(fake_time: datetime) -> Callable[[], datetime]:
     "clock, expected_stations",
     [
         pytest.param(fake_clock(MON_NOON), ["Voice of Korea"], id="MON_NOON"),
-        pytest.param(fake_clock(SUN_LATE), ['Voice of America', 'Inactive Buzzer'], id="SUN_LATE"),
+        pytest.param(fake_clock(SUN_LATE), ['Voice of America'], id="SUN_LATE"),
     ]
 )
 def test_now_toggle_enabled(

@@ -1,4 +1,4 @@
-from collections.abc import Generator
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import time
 from typing import Literal
@@ -16,7 +16,7 @@ class StationData:
 
     @property
     def is_day_bridging(self) -> bool:
-        return True if self.start_time > self.end_time else False
+        return self.start_time > self.end_time
 
 
 
@@ -41,9 +41,8 @@ class Broadcast:
     def __getitem__(self, index: int) -> StationData:
         return self.broadcast_list[index]
 
-    def __iter__(self) -> Generator[StationData, None, None]:
-        for station in self.broadcast_list:
-            yield station
+    def __iter__(self) -> Iterator[StationData]:
+        yield from self.broadcast_list
 
     def append_station(self, station: StationData) -> None:
         self.broadcast_list.append(station)

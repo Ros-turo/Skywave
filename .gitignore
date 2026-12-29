@@ -9,6 +9,7 @@ wheels/
 # Virtual environments
 .venv
 /.idea
+.envrc
 .env
 
 #pytest-cov

@@ -4,7 +4,7 @@ from typing import Protocol
 from PySide6.QtCore import QObject, QThread, Signal
 
 from skywave.eibi.model import Broadcast
-from skywave.eibi.parser import EibiParser
+from skywave.eibi.parser import EibiParser, sked_csv_to_lines
 
 
 class Loader_Eibi_API(Protocol):
@@ -41,8 +41,9 @@ class Worker(QThread):
     def run(self) -> None:
         try:
             if (path := self.loader.load_csv()) is not None:
-                parser = EibiParser(path)
-                broadcast = parser.parse_file()
+                parser = EibiParser()
+                lines = sked_csv_to_lines(path)
+                broadcast = parser.parse(lines)
                 self.loader.emit_broadcast(broadcast)
         except Exception as err:
             self.loader.emit_load_failed(str(err))
