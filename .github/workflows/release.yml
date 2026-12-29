@@ -19,7 +19,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: "skywave"
-      - run: ls -la
-      - name: Run gh release
-        run: gh release create $GITHUB_REF_NAME --generate-notes
-
+      - name: GH release
+        run: gh release create $GITHUB_REF_NAME Skywave.exe --repo ${{ github.repository }} --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
