@@ -1,0 +1,25 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+
+  deploy:
+    uses: ./.github/workflows/deploy.yml
+
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifact exe.
+        uses: actions/download-artifact@v8
+        with:
+          name: "skywave"
+      - run: ls -la
+      - name: Run gh release
+        run: gh release create $GITHUB_REF_NAME --generate-notes
+
