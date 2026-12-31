@@ -30,7 +30,9 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: "skywave"
+      - name: Rename app
+        run: mv Skywave.exe Skywave_${GITHUB_REF_NAME#v}.exe
       - name: GH release
-        run: gh release create $GITHUB_REF_NAME Skywave.exe --repo ${{ github.repository }} --generate-notes
+        run: gh release create $GITHUB_REF_NAME Skywave_${GITHUB_REF_NAME#v}.exe --repo ${{ github.repository }} --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
