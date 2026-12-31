@@ -33,6 +33,12 @@ jobs:
       - name: Rename app
         run: mv Skywave.exe Skywave_${GITHUB_REF_NAME#v}.exe
       - name: GH release
-        run: gh release create $GITHUB_REF_NAME Skywave_${GITHUB_REF_NAME#v}.exe --repo ${{ github.repository }} --generate-notes
+        run: |
+          if [[ $GITHUB_REF_NAME =~ (rc|a|b)([0-9]+)$ ]]; then
+            PRE_REL="--prerelease"
+          else
+            PRE_REL=""
+          fi
+          gh release create $GITHUB_REF_NAME Skywave_${GITHUB_REF_NAME#v}.exe --repo ${{ github.repository }} --generate-notes $PRE_REL
         env:
           GH_TOKEN: ${{ github.token }}
