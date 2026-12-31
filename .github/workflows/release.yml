@@ -5,8 +5,19 @@ on:
     tags: ["v*"]
 
 jobs:
+  
+  version_control:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Version control
+        run: |
+          toml_version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          [[ "$toml_version" == ${GITHUB_REF_NAME#v} ]] || { echo "::error:: version in toml not same as in tag"; exit 1; }
 
   deploy:
+    needs: version_control
     uses: ./.github/workflows/deploy.yml
 
   release:
