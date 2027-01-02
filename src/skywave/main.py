@@ -4,7 +4,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication
 
-from skywave.eibi.http_layer import EibiAPI
+from skywave.eibi.http_layer import EibiAPI, EibiAPIActualizeCSV
 from skywave.eibi.model import Broadcast
 from skywave.eibi.parser import EibiParser, sked_csv_to_lines
 from skywave.path_worker import (
@@ -48,7 +48,7 @@ def setup_gui(broadcast: Broadcast) -> None:
     app.setStyleSheet(settings.path.GUI_THEME.read_text(encoding="utf-8"))
     window = MainWindow(broadcast)
     window.show()
-    csv_loader = Loader(EibiAPI())
+    csv_loader = csv_loader_setup(window, EibiAPI())
     worker = worker_setup(window, csv_loader)
     app_teardown(app, worker.wait)
     QTimer.singleShot(0, worker.start)
@@ -59,12 +59,15 @@ def app_teardown(app: QApplication, *cleanup_callbacks: Callable[[], object]) ->
         app.aboutToQuit.connect(callback)
 
 
-def worker_setup(window: MainWindow, csv_loader: Loader) -> Worker:
-
-    csv_loader = Loader(EibiAPI())
+def csv_loader_setup(window: MainWindow, api: EibiAPIActualizeCSV) -> Loader:
+    csv_loader = Loader(api)
     csv_loader.broadcast_downloaded.connect(window.on_download_csv)
     csv_loader.load_failed.connect(window.error_in_statusbar)
     csv_loader.already_actualized.connect(window.info_msg_in_status_bar)
+    return csv_loader
+
+def worker_setup(window: MainWindow, csv_loader: Loader) -> Worker:
+
     worker = Worker(csv_loader)
     worker.started.connect(window.start_download_csv)
     return worker

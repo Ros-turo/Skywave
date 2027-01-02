@@ -26,3 +26,20 @@ def make_station(
     return StationData(frequency=frequency, start_time=start, end_time=end,
                        regularity=regularity, station=station, language=language)
 
+
+MODE = Literal["Path","None","Error"]
+
+
+class FakeEibiAPIToLoader:
+
+    def __init__(self, mode: MODE) -> None:
+        self.mode = mode
+
+
+    def actualize_csv_files(self) -> Path | None:
+        if self.mode == "Path":
+            return MOCK_CSV_PATH
+        elif self.mode == "None":
+            return None
+        else:
+            raise ConnectionError("Eibi not available")
