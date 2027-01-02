@@ -253,3 +253,11 @@ def test_main_window_error_msg_into_status_bar(
     error_msg = "This is an error message"
     main_window.error_in_statusbar(error_msg)
     assert main_window.statusBar().currentMessage() == error_msg
+
+def test_main_window_info_msg_in_status_bar(
+        main_window: MainWindow,
+) -> None:
+    msg = "Test msg"
+    assert main_window.statusBar().currentMessage() != msg
+    main_window.info_msg_in_status_bar(msg)
+    assert main_window.statusBar().currentMessage() == msg

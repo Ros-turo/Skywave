@@ -187,3 +187,7 @@ class MainWindow(QMainWindow):
 
     def error_in_statusbar(self, error_message: str) -> None:
         self.statusBar().showMessage(error_message)
+
+
+    def info_msg_in_status_bar(self, msg: str) -> None:
+        self.statusBar().showMessage(msg)

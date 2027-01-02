@@ -1,5 +1,6 @@
 import os
 from pathlib import Path
+from typing import Protocol
 
 import requests
 from requests import ConnectionError, HTTPError
@@ -7,7 +8,12 @@ from requests import ConnectionError, HTTPError
 from skywave.path_worker import get_new_postfix
 from skywave.settings import settings
 
+
 #TODO: timeout on http request
+class EibiAPIActualizeCSV(Protocol):
+
+    def actualize_csv_files(self) -> Path | None: ...
+
 
 class EibiAPI:
 

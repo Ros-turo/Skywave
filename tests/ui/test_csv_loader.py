@@ -36,7 +36,7 @@ def loader_getter() -> Callable[[MODE], Loader]:
 
 @pytest.fixture
 def make_worker() -> Generator[Callable[[Loader], Worker], None, None]:
-    workers = set()
+    workers: set[Worker] = set()
 
     def factory(loader: Loader) -> Worker:
         worker = Worker(loader)
@@ -80,7 +80,18 @@ def test_loader_get_exception(
     with qtbot.assert_not_emitted(loader.broadcast_downloaded, wait=150):
         with qtbot.wait_signal(loader.load_failed, timeout=5000) as blocker:
             worker.start()
-    exception: Exception = blocker.args[0]
-    assert "Eibi not available" in str(exception)
+    exception: str = blocker.args[0]
+    assert "Eibi not available" in exception
 
 
+def test_already_newest_csv_emitted_msg_to_status_bar(
+        loader_getter: Callable[[MODE], Loader],
+        make_worker: Callable[[Loader],Worker],
+        qtbot: QtBot
+) -> None:
+    loader = loader_getter("None")
+    worker = make_worker(loader)
+    with qtbot.wait_signal(loader.already_actualized, timeout=5000) as blocker:
+        worker.start()
+    message = blocker.args[0]
+    assert message == "CSV is already newest"

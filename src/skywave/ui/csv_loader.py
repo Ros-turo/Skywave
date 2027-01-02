@@ -1,23 +1,19 @@
 from pathlib import Path
-from typing import Protocol
 
 from PySide6.QtCore import QObject, QThread, Signal
 
+from skywave.eibi.http_layer import EibiAPIActualizeCSV
 from skywave.eibi.model import Broadcast
 from skywave.eibi.parser import EibiParser, sked_csv_to_lines
-
-
-class Loader_Eibi_API(Protocol):
-
-    def actualize_csv_files(self) -> Path | None: ...
 
 
 class Loader(QObject):
 
     broadcast_downloaded = Signal(Broadcast)
     load_failed = Signal(str)
+    already_actualized = Signal(str)
 
-    def __init__(self, api: Loader_Eibi_API) -> None:
+    def __init__(self, api: EibiAPIActualizeCSV) -> None:
         super().__init__()
         self.api = api
 
@@ -31,6 +27,8 @@ class Loader(QObject):
 
         self.load_failed.emit(f"During download something went wrong: {exception}; Please try again later.")
 
+    def emit_csv_already_actualized(self) -> None:
+        self.already_actualized.emit("CSV is already newest")
 
 class Worker(QThread):
 
@@ -45,5 +43,7 @@ class Worker(QThread):
                 lines = sked_csv_to_lines(path)
                 broadcast = parser.parse(lines)
                 self.loader.emit_broadcast(broadcast)
+            else:
+                self.loader.emit_csv_already_actualized()
         except Exception as err:
             self.loader.emit_load_failed(str(err))

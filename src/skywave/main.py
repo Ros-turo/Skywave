@@ -48,7 +48,8 @@ def setup_gui(broadcast: Broadcast) -> None:
     app.setStyleSheet(settings.path.GUI_THEME.read_text(encoding="utf-8"))
     window = MainWindow(broadcast)
     window.show()
-    worker = worker_setup(window)
+    csv_loader = Loader(EibiAPI())
+    worker = worker_setup(window, csv_loader)
     app_teardown(app, worker.wait)
     QTimer.singleShot(0, worker.start)
     sys.exit(app.exec())
@@ -58,11 +59,12 @@ def app_teardown(app: QApplication, *cleanup_callbacks: Callable[[], object]) ->
         app.aboutToQuit.connect(callback)
 
 
-def worker_setup(window: MainWindow) -> Worker:
+def worker_setup(window: MainWindow, csv_loader: Loader) -> Worker:
 
     csv_loader = Loader(EibiAPI())
     csv_loader.broadcast_downloaded.connect(window.on_download_csv)
     csv_loader.load_failed.connect(window.error_in_statusbar)
+    csv_loader.already_actualized.connect(window.info_msg_in_status_bar)
     worker = Worker(csv_loader)
     worker.started.connect(window.start_download_csv)
     return worker
